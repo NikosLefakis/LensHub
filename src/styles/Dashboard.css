@@ -1,0 +1,156 @@
+.dashboard-container {
+  background-color: #003d80;
+  min-height: 100vh;
+  width: 100vw;
+  padding: 20px;
+}
+
+/* Ενότητες (Section) */
+.section {
+  margin-bottom: 40px;
+}
+
+.section h2 {
+  font-size: 28px;
+  color: #ffffff;
+  margin: 55px 0;
+}
+
+/* Ενότητες σε γραμμή */
+.items-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.item-card {
+  background: #ffffff;
+  color: #003d80;
+  border-radius: 10px;
+  padding: 15px;
+  width: calc(25% - 20px);
+  text-align: center;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+}
+
+.item-card:hover {
+  transform: scale(1.05);
+}
+
+.item-image {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.item-price-container {
+  font-size: 18px;
+  color: #ffffff;
+  background-color: #ffcc00;
+  border-radius: 20px;
+  padding: 10px;
+  margin: 10px 0;
+}
+
+.item-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.item-details {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease-in-out;
+}
+
+.item-details.expanded {
+  max-height: 200px; /* Δίνουμε ένα μεγάλο max-height για το dropdown effect */
+}
+
+.toggle-button {
+  background-color: black; /* Σκούρο μπλε */
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin: 8px auto;
+}
+
+.toggle-button:hover {
+  background-color: black; /* ��πλε ��ρ��μα */
+  transform: scale(1.05);
+}
+
+.toggle-button:active {
+  transform: scale(0.95);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .item-card {
+    width: calc(50% - 20px);
+  }
+}
+
+@media (max-width: 480px) {
+  .item-card {
+    width: 100%;
+  }
+}
+
+.add-to-cart-button {
+  background-color: #1c56c2; /* Μπλε χρώμα */
+  color: white; /* Λευκό χρώμα για το κείμενο */
+  font-size: 16px; /* Μέγεθος γραμματοσειράς */
+  font-weight: bold; /* Έντονο κείμενο */
+  border: none; /* Χωρίς περίγραμμα */
+  border-radius: 8px; /* Στρογγυλεμένες γωνίες */
+  padding: 10px 20px; /* Εσωτερική απόσταση */
+  cursor: pointer; /* Εικονίδιο χεριού στο hover */
+  transition: transform 0.2s ease, background-color 0.3s ease; /* Εφέ μετάβασης */
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Ελαφριά σκιά */
+}
+
+.add-to-cart-button:hover {
+  background-color: #14458a; /* Πιο σκούρο μπλε στο hover */
+  transform: scale(1.05); /* Ελαφριά μεγέθυνση */
+}
+
+.add-to-cart-button:active {
+  transform: scale(0.95); /* Μικρή συρρίκνωση όταν πατιέται */
+}
+
+.user-name {
+  font-size: 14px;
+  color: #003d80;
+  font-weight: bold;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 14px;
+  color: #333;
+}
+
+.user-image {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}

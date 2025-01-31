@@ -1,0 +1,451 @@
+.profile-page {
+  margin-top: 70px;
+  display: flex;
+  height: calc(
+    100vh - 70px
+  ); /* Εξασφαλίζει ότι το ύψος της σελίδας αφαιρεί το margin-top */
+  width: 100%;
+  color: #fff;
+  overflow: hidden; /* Κρύβει οποιοδήποτε περιεχόμενο εκτείνεται πέρα από το container */
+}
+
+.sidebar {
+  position: fixed; /* Καθηλωμένο στην αριστερή πλευρά */
+  top: 70px; /* Για να μην επικαλύπτεται από το navbar */
+  left: 0; /* Στην αριστερή πλευρά */
+  width: 20%; /* Πλάτος sidebar */
+  height: calc(100vh - 70px); /* Ύψος πλήρους οθόνης */
+  background-color: #1c1c1c; /* Σκούρο φόντο */
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  gap: 15px;
+  overflow-y: auto; /* Scrollable sidebar */
+  box-sizing: border-box; /* Υπολογισμός padding */
+  z-index: 999; /* Επάνω από άλλα στοιχεία */
+}
+
+.sidebar h3 {
+  color: #4db8ff;
+  font-size: 24px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.sidebar button {
+  background-color: transparent;
+  border: none;
+  color: #f0f0f0;
+  font-size: 16px;
+  cursor: pointer;
+  transition: color 0.3s ease;
+  width: 100%;
+  text-align: left;
+  padding: 10px;
+}
+
+.sidebar button:hover,
+.sidebar button.active {
+  color: #4db8ff;
+}
+
+.main-content {
+  margin-left: 17%;
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  justify-content: center; /* Ευθυγραμμίζει το περιεχόμενο στην κορυφή */
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 20px;
+  height: calc(
+    100vh - 80px
+  ); /* Εξασφαλίζει ότι καλύπτει όλο το ύψος αφαιρώντας το margin-top */
+
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+/* Container Styles */
+.profile-section,
+.equipment-section {
+  background-color: #1e1e1e;
+  position: relative;
+  width: 950px; /* Σταθερό πλάτος */
+  max-width: 100%;
+  border-radius: 10px;
+  padding: 30px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+  margin: 0 auto; /* Κεντράρει οριζόντια */
+  overflow-y: auto;
+}
+
+.gallery {
+  background-color: #1e1e1e;
+  position: relative;
+  width: 1350px; /* Σταθερό πλάτος */
+  border-radius: 10px;
+  padding: 30px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+  margin: 0 auto; /* Κεντράρει οριζόντια */
+}
+
+/* Profile Header */
+.profile-section h2,
+.equipment-section h2,
+.gallery h2 {
+  text-align: center;
+  color: #4db8ff; /* Γαλάζιο χρώμα */
+  margin-bottom: 20px;
+}
+
+.back-arrow {
+  position: absolute;
+  margin-top: 0;
+  top: 24px;
+  margin-left: 10px;
+  display: flex;
+  align-items: center;
+  font-size: 16px;
+  color: #4db8ff;
+  cursor: pointer;
+  gap: 5px;
+  transition: color 0.3s ease, transform 0.3s ease;
+  text-decoration: none;
+}
+
+.profile-page input,
+.profile-page textarea,
+.profile-page select,
+.profile-page button {
+  width: 100%;
+  max-width: 500px;
+  margin-bottom: 15px;
+  padding: 10px;
+  border-radius: 5px;
+  border: none;
+  font-size: 16px;
+}
+
+/* Profile Picture */
+.profile-picture {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid #4db8ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.profile-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-picture span {
+  color: #f0f0f0;
+  font-size: 14px;
+}
+
+/* Input and Label Styling */
+.profile-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 500px;
+  gap: 10px;
+}
+
+.profile-field label {
+  flex: 1;
+  color: #f0f0f0; /* Ανοιχτό γκρι */
+  font-size: 16px;
+}
+
+.profile-field input {
+  flex: 2;
+  padding: 10px;
+  border-radius: 5px;
+  border: 1px solid #555;
+  background-color: #333;
+  color: #f0f0f0;
+  font-size: 16px;
+}
+
+/* Save Button */
+.profile-field button {
+  flex: 0.7;
+  background-color: #4db8ff;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.3s ease;
+}
+
+.profile-field button:hover {
+  background-color: #3399cc; /* Πιο σκούρο γαλάζιο */
+}
+
+.equipment-title {
+  position: absolute;
+  margin-top: -10%;
+
+  left: 40%;
+  font-size: 24px;
+  color: #1c56c2;
+}
+
+textarea {
+  resize: vertical;
+  height: 100px;
+}
+
+button {
+  background-color: #4db8ff;
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  border: none;
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+button:hover {
+  background-color: #007acc;
+  transform: scale(1.05);
+}
+
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  max-width: 100%;
+  overflow-y: auto;
+}
+
+.gallery-item {
+  background-color: #1e1e1e;
+  padding: 15px;
+  border-radius: 10px;
+  width: calc(25% - 20px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  text-align: center;
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+.gallery-item:hover {
+  transform: scale(1.05);
+}
+
+.gallery-item h3 {
+  color: #4db8ff;
+  font-size: 16px;
+}
+
+.gallery-item p {
+  color: #fff;
+  font-size: 14px;
+  margin: 5px 0;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.delete-icon {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  color: #e74c3c;
+  font-size: 20px;
+  cursor: pointer;
+  transition: transform 0.3s ease, color 0.3s ease;
+}
+
+.delete-icon:hover {
+  color: #ff6b6b;
+  transform: scale(1.2);
+}
+
+.message {
+  font-size: 14px;
+  color: #4db8ff;
+  text-align: center;
+}
+
+.message.error {
+  color: #e74c3c;
+}
+
+.message.success {
+  color: #2ecc71;
+}
+
+.option-button.report-theft-button {
+  width: 100%; /* Ίδιο πλάτος με τα άλλα κουμπιά */
+  padding: 10px; /* Προσθέτει απόσταση */
+  border: none; /* Αφαιρεί το περίγραμμα */
+  border-radius: 5px; /* Στρογγυλεύει τις γωνίες */
+  background-color: red; /* Κόκκινο χρώμα */
+  color: white; /* Λευκό κείμενο */
+  cursor: pointer; /* Αλλάζει τον δείκτη του ποντικιού */
+  font-size: 16px; /* Ίδιο μέγεθος γραμματοσειράς */
+  margin-bottom: 10px; /* Απόσταση από το επόμενο στοιχείο */
+  transition: background-color 0.3s ease; /* Ομαλή αλλαγή χρώματος */
+}
+
+.option-button.report-theft-button:hover {
+  background-color: darkred; /* Πιο σκούρο κόκκινο όταν περνά το ποντίκι από πάνω */
+}
+
+.remove-button:hover {
+  background-color: #ff6b6b;
+  transform: scale(1.05);
+}
+
+.remove-button:active {
+  background-color: #c0392b;
+  transform: scale(1);
+}
+
+.rent-input-container {
+  margin-top: 10px;
+}
+
+.rent-input-container textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  margin-bottom: 10px;
+}
+
+.rent-input-container .submit-rent-button {
+  background-color: #007bff;
+  color: white;
+  padding: 8px 15px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.rent-input-container .submit-rent-button:hover {
+  background-color: #0056b3;
+}
+
+.situation-badge {
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: capitalize;
+}
+
+.situation-active {
+  color: #ffffff;
+  background-color: #28a745;
+}
+
+.situation-stolen {
+  color: #ffffff;
+  background-color: #dc3545;
+}
+
+.profile-section img {
+  display: block;
+  margin: 20px auto;
+  border: 2px solid #4db8ff;
+}
+
+.profile-avatar-container {
+  display: flex;
+  justify-content: center; /* Κεντράρισμα οριζόντια */
+  align-items: center; /* Κεντράρισμα κάθετα */
+  height: 100vh; /* Για να καλύπτει όλο το ύψος της σελίδας */
+}
+.profile-avatar {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background-color: #ddd;
+  cursor: pointer;
+  overflow: hidden;
+  border: 2px solid #007acc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: #ffffff;
+  width: 500px;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  text-align: center;
+}
+
+.modal-content h2 {
+  margin-top: 0;
+  color: #333333;
+}
+
+.modal-content form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-content input,
+.modal-content textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.modal-content .submit-button {
+  background: #007bff;
+  color: #ffffff;
+  border: none;
+  padding: 10px;
+  border-radius: 4px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.modal-content .submit-button:hover {
+  background: #0056b3;
+}

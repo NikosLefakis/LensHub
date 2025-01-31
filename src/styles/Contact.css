@@ -1,0 +1,85 @@
+.contact-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 20px;
+  width: 600px;
+  max-width: 90%;
+  margin: 100px auto;
+  background-color: #1e1e1e;
+  color: white;
+  border-radius: 15px;
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.5);
+  text-align: center;
+}
+
+#headerr {
+  color: #4db8ff; /* Γαλάζιο χρώμα */
+  margin-bottom: 20px;
+  font-size: 36px; /* Μέγεθος γραμματοσειράς */
+  text-align: center; /* Ευθυγράμμιση στο κέντρο */
+  z-index: 15; /* Πάνω από άλλα στοιχεία */
+  position: relative; /* Απαραίτητο για το z-index */
+  margin-top: 25px; /* Δίνει χώρο κάτω από το Navbar */
+}
+
+.contact-container form {
+  padding: 30px;
+  width: 100%;
+  max-width: 1000px;
+  border-radius: 15px;
+  box-shadow: none; /* Αφαίρεση της σκιάς */
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background-color: transparent; /* Αφαιρεί το φόντο */
+}
+
+.contact-container form label {
+  color: #f0f0f0;
+  font-size: 18px; /* Αύξηση μεγέθους γραμματοσειράς */
+}
+
+.contact-container form input,
+.contact-container form textarea {
+  padding: 15px; /* Αύξηση padding */
+  border-radius: 10px; /* Περισσότερη στρογγυλότητα */
+  border: 1px solid #555;
+  background-color: #333;
+  color: #f0f0f0;
+  font-size: 16px; /* Μεγαλύτερο μέγεθος γραμματοσειράς */
+  width: 100%;
+}
+
+.contact-container form textarea {
+  resize: vertical;
+  height: 150px; /* Αύξηση ύψους του textarea */
+}
+
+.contact-container form button {
+  background-color: #4db8ff;
+  color: white;
+  border: none;
+  padding: 15px; /* Αύξηση padding */
+  border-radius: 10px; /* Περισσότερη στρογγυλότητα */
+  font-size: 18px; /* Μεγαλύτερο μέγεθος γραμματοσειράς */
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.contact-container form button:hover {
+  background-color: #007acc;
+}
+
+.response-message {
+  text-align: center;
+}
+
+.response-message.success {
+  color: #2ecc71; /* Πράσινο για επιτυχία */
+}
+
+.response-message.error {
+  color: #e74c3c; /* Κόκκινο για σφάλμα */
+}

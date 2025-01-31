@@ -1,0 +1,551 @@
+/* Navbar */
+.navbar {
+  position: fixed;
+  background-color: black;
+  color: white;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  font-family: "Arial", sans-serif;
+  left: 0;
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+}
+
+/* Navbar Container */
+.navbar-container {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  width: 100%;
+}
+
+/* Menu Icon */
+.menu-icon {
+  font-size: 25px;
+  margin-right: 15px;
+  cursor: pointer;
+  background: none;
+  background-color: transparent;
+  border: none;
+  color: white;
+  transition: transform 0.3s ease;
+}
+
+.menu-icon:hover {
+  background: none !important;
+  background-color: transparent !important;
+  transform: scale(1.2);
+  color: white;
+}
+
+/* Logo */
+.navbar-logo {
+  font-family: "Roboto", sans-serif;
+  margin: auto;
+  font-size: 24px;
+  font-weight: bold;
+  padding: 5px;
+  color: white;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  left: -20px;
+}
+
+/* Search Bar */
+.navbar-search {
+  display: flex;
+  align-items: center;
+  background-color: white;
+  border-radius: 50px;
+  padding: 3px 10px;
+  width: 40%;
+  max-width: 400px;
+  margin-right: 10px;
+}
+
+.navbar-search input {
+  border: none;
+  outline: none;
+  padding: 6px 10px;
+  flex: 1;
+  font-size: 14px;
+}
+
+.navbar-track {
+  display: flex;
+  align-items: center;
+  background-color: white;
+  border-radius: 50px;
+  padding: 3px 10px;
+  width: 40%;
+  max-width: 400px;
+}
+
+.navbar-track input {
+  border: none;
+  outline: none;
+  padding: 6px 10px;
+  flex: 1;
+  font-size: 14px;
+}
+
+.search-button {
+  background-color: #1c56c2;
+  border: none;
+  color: white;
+  padding: 4px 6px;
+  border-radius: 50px;
+  cursor: pointer;
+}
+
+.search-button:hover {
+  background-color: #154aa3;
+}
+
+/* Right Side */
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  margin-left: auto;
+}
+
+.sell-link {
+  text-align: left;
+}
+
+.sell-link p {
+  margin: 0;
+  margin-left: 10px;
+  font-size: 12px;
+  color: #ffcc00;
+}
+
+.sell-link a {
+  font-size: 14px;
+  text-decoration: none;
+  color: white;
+  font-weight: bold;
+}
+
+.sell-link a:hover {
+  color: #ffcc00;
+}
+
+.icons {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+/* Icons */
+.icon {
+  font-size: 38px;
+  color: white;
+  background-color: #1c56c2;
+  border-radius: 50%;
+  padding: 12px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.icon:hover {
+  background-color: #14458a;
+  transform: scale(1.2);
+}
+
+/* Off-canvas menu */
+.offcanvas-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 250px;
+  height: 100%;
+  background-color: rgb(0, 0, 0);
+  box-shadow: 2px 0px 10px rgba(0, 0, 0, 0.2);
+  transition: transform 0.3s ease;
+  transform: translateX(-100%);
+  z-index: 1000;
+  padding: 20px;
+}
+
+.offcanvas-menu.open {
+  transform: translateX(0);
+}
+
+.menu-categories {
+  list-style: none;
+  padding: 20px 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  font-size: 18px;
+  text-align: left;
+}
+
+.menu-categories li {
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.menu-categories li:hover {
+  color: #003d80;
+}
+
+/* Overlay */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+}
+
+/* Profile Dropdown */
+.profile-dropdown {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  background-color: black;
+  color: white;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  padding: 10px;
+  width: 200px;
+  text-align: center;
+}
+
+.dropdown-item {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 16px;
+  padding: 10px;
+  cursor: pointer;
+  width: 100%;
+  text-align: center;
+}
+
+.dropdown-item:hover {
+  background-color: #444;
+}
+
+/* Cart Dropdown */
+.cart-dropdown {
+  position: relative;
+}
+
+.cart-menu {
+  position: absolute;
+  top: 40px;
+  right: 0;
+  width: 300px;
+  max-height: 600px;
+  overflow-y: auto;
+  background-color: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
+  padding: 15px;
+  z-index: 10;
+}
+
+/* Modal for Login */
+.modal {
+  position: fixed;
+  z-index: 2000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  backdrop-filter: none; /* Εξασφαλίζουμε ότι δεν υπάρχει blur */
+  filter: none; /* Αφαιρεί το blur εάν υπάρχει */
+  align-items: center;
+}
+
+.modal-content {
+  background-color: #fff;
+  border-radius: 10px;
+  width: 500px;
+  max-width: 90%;
+  padding: 20px;
+  text-align: center;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  position: relative;
+}
+
+/* Close Button */
+.modal-content .close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: none;
+  border: none;
+  font-size: 18px;
+  cursor: pointer;
+  color: #333;
+}
+
+.messages-icon {
+  font-size: 38px;
+  color: white;
+  background-color: #1c56c2;
+  border-radius: 50%;
+  padding: 12px;
+  cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.messages-icon:hover {
+  background-color: #14458a;
+  transform: scale(1.2);
+}
+
+/* Dropdown Menu */
+.messages-dropdown {
+  position: relative;
+}
+
+.messages-menu {
+  position: absolute;
+  top: 60px;
+  right: 0;
+  background-color: #ffffff;
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 10px;
+  width: 400px;
+  z-index: 1000;
+  padding: 20px;
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+.messages-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 15px;
+  text-align: center;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+}
+
+.message-item {
+  display: flex;
+  flex-direction: column;
+  padding: 15px;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background-color 0.3s ease;
+  cursor: pointer;
+}
+
+.message-item:hover {
+  background-color: #f9f9f9;
+}
+
+.message-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sender-image {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 15px;
+  border: 2px solid #ddd;
+}
+
+.message-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.message-receiver {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+.message-time {
+  font-size: 12px;
+  color: #999;
+}
+
+.message-text {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #555;
+  line-height: 1.5;
+}
+
+.message-meta {
+  font-size: 13px;
+  color: #777;
+  margin-top: 8px;
+}
+
+.no-messages {
+  font-size: 14px;
+  color: #999;
+  text-align: center;
+}
+
+.messages-menu .delete-icon {
+  font-size: 18px;
+  color: #ff4d4d;
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+.messages-menu .delete-icon:hover {
+  color: #ff1a1a;
+}
+
+.delete-message-icon {
+  background-color: red;
+  color: white;
+  margin-left: auto;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 8px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: transform 0.2s ease, background-color 0.3s ease;
+}
+
+.delete-message-icon:hover {
+  background-color: darkred;
+  transform: scale(1.1);
+}
+
+/* Cart */
+.cart-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.cart-menu {
+  position: absolute;
+  right: 0;
+  top: 40px;
+  width: 300px;
+  background: white;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  border-radius: 10px;
+  padding: 15px;
+  z-index: 100;
+}
+
+.cart-menu h3 {
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ddd;
+  font-size: 18px;
+  text-align: center;
+  color: #333;
+}
+
+.cart-menu ul {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.cart-menu li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background 0.2s ease-in-out;
+}
+
+.cart-menu li:hover {
+  background: #f8f8f8;
+}
+
+.cart-menu span {
+  font-size: 14px;
+  font-weight: bold;
+  color: #333;
+}
+
+.cart-menu button {
+  background: #ff4444;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: background 0.3s ease-in-out;
+}
+
+.cart-menu button:hover {
+  background: #cc0000;
+}
+
+.cart-menu p {
+  text-align: center;
+  color: #777;
+  font-size: 14px;
+}
+
+/*  gia to search twn messages*/
+
+.message-filters {
+  display: flex;
+  gap: 10px; /* Απόσταση μεταξύ των στοιχείων */
+  align-items: center;
+  margin-bottom: 15px;
+}
+
+.message-search {
+  flex: 1;
+  padding: 10px 15px;
+  border: 1px solid #ccc;
+  border-radius: 25px;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s ease;
+  box-shadow: 0px 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.message-search:focus {
+  border-color: #007bff;
+  box-shadow: 0px 4px 10px rgba(0, 123, 255, 0.3);
+}
+
+.message-filter-dropdown {
+  padding: 10px;
+  border-radius: 25px;
+  border: 1px solid #ccc;
+  font-size: 14px;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0px 3px 8px rgba(0, 0, 0, 0.1);
+}
+
+.message-filter-dropdown:hover {
+  border-color: #007bff;
+}

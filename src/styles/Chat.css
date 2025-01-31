@@ -1,0 +1,102 @@
+.chat-container {
+  position: fixed;
+  bottom: 0;
+  right: 20px;
+  width: 320px;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 1000;
+}
+
+.chat-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  background-color: #1c56c2;
+  color: white;
+}
+
+.close-chat-button {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 5px; /* Προαιρετικό padding */
+}
+
+.close-chat-button:hover {
+  background: none; /* Αφαίρεση του γαλάζιου φόντου */
+  color: white; /* Εξασφάλισε ότι το χρώμα του κειμένου παραμένει */
+}
+
+.close-chat-button:focus {
+  outline: none; /* Αφαίρεση του default outline */
+  box-shadow: none; /* Αφαίρεση shadow στο hover */
+}
+
+.chat-messages {
+  flex: 1;
+  padding: 10px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chat-message {
+  max-width: 70%;
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 14px;
+  position: relative;
+}
+
+.sender-message {
+  background-color: #f1f0f0;
+  align-self: flex-start;
+  color: #333;
+}
+
+.user-message {
+  background-color: #1c56c2;
+  align-self: flex-end;
+  color: white;
+}
+
+.message-timestamp {
+  font-size: 10px;
+  color: #999;
+  margin-top: 5px;
+  display: block;
+  text-align: right;
+}
+
+.chat-input {
+  display: flex;
+  padding: 10px;
+  border-top: 1px solid #ddd;
+}
+
+.chat-input input {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin-right: 10px;
+}
+
+.chat-input button {
+  background-color: #1c56c2;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
