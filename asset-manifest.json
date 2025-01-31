@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/NikosLefakis/LensHub.git/static/css/main.f537c7ba.css",
+    "main.js": "/NikosLefakis/LensHub.git/static/js/main.13d15cf5.js",
+    "static/js/488.9c92ff38.chunk.js": "/NikosLefakis/LensHub.git/static/js/488.9c92ff38.chunk.js",
+    "index.html": "/NikosLefakis/LensHub.git/index.html",
+    "main.f537c7ba.css.map": "/NikosLefakis/LensHub.git/static/css/main.f537c7ba.css.map",
+    "main.13d15cf5.js.map": "/NikosLefakis/LensHub.git/static/js/main.13d15cf5.js.map",
+    "488.9c92ff38.chunk.js.map": "/NikosLefakis/LensHub.git/static/js/488.9c92ff38.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.f537c7ba.css",
+    "static/js/main.13d15cf5.js"
+  ]
+}
