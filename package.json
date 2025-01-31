@@ -1,6 +1,6 @@
 {
+  "homepage": "https://nikoslefakis.github.io/LensHub",
   "name": "my-app",
-  "homepage": "https://github.com/NikosLefakis/test_ptixiaki.git",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
