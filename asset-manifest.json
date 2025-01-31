@@ -1,15 +1,15 @@
 {
   "files": {
-    "main.css": "/NikosLefakis/LensHub.git/static/css/main.7d64d328.css",
-    "main.js": "/NikosLefakis/LensHub.git/static/js/main.5d4ebc06.js",
-    "static/js/488.9c92ff38.chunk.js": "/NikosLefakis/LensHub.git/static/js/488.9c92ff38.chunk.js",
-    "index.html": "/NikosLefakis/LensHub.git/index.html",
-    "main.7d64d328.css.map": "/NikosLefakis/LensHub.git/static/css/main.7d64d328.css.map",
-    "main.5d4ebc06.js.map": "/NikosLefakis/LensHub.git/static/js/main.5d4ebc06.js.map",
-    "488.9c92ff38.chunk.js.map": "/NikosLefakis/LensHub.git/static/js/488.9c92ff38.chunk.js.map"
+    "main.css": "/LensHub/static/css/main.7d64d328.css",
+    "main.js": "/LensHub/static/js/main.b54814ee.js",
+    "static/js/488.9c92ff38.chunk.js": "/LensHub/static/js/488.9c92ff38.chunk.js",
+    "index.html": "/LensHub/index.html",
+    "main.7d64d328.css.map": "/LensHub/static/css/main.7d64d328.css.map",
+    "main.b54814ee.js.map": "/LensHub/static/js/main.b54814ee.js.map",
+    "488.9c92ff38.chunk.js.map": "/LensHub/static/js/488.9c92ff38.chunk.js.map"
   },
   "entrypoints": [
     "static/css/main.7d64d328.css",
-    "static/js/main.5d4ebc06.js"
+    "static/js/main.b54814ee.js"
   ]
 }
