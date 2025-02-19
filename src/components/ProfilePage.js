@@ -1,26 +1,66 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import "../styles/ProfilePage.css";
 import { FaArrowLeft } from "react-icons/fa";
 import Navbar from "./Navbar";
 import { AiOutlineCheck } from "react-icons/ai";
-import { FaTimes } from "react-icons/fa";
+import { FaTimes, FaEdit } from "react-icons/fa";
+import DescriptionModal from "./DescriptionModal";
+import EquipmentImagesCarousel from "./EquipmentImagesCarousel";
 
 const email_l = localStorage.getItem("useremail");
 
 const ProfilePage = () => {
+  
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
   const [successMessages, setSuccessMessages] = useState({});
-  const [rentErrors, setRentErrors] = useState({}); //for  rent messages
-
-  const [, setLoadingImage] = useState(true); // Για να ελέγχουμε τη φόρτωση της εικόνας
-
-  // State για το modal και το serial number
+  const [rentErrors, setRentErrors] = useState({});
+  const [showDescriptionModal, setShowDescriptionModal] = useState(false);
+  const [editedDescription, setEditedDescription] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+  const [updateMessage, setUpdateMessage] = useState("");
+  const [, setLoadingImage] = useState(true);
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [selectedSerialNumber, setSelectedSerialNumber] = useState(null);
+  const [message2, setMessage2] = useState("");
+  const [messageType2, setMessageType2] = useState("");
+  const [tradeInputVisible, setTradeInputVisible] = useState({});
+  const [tradeDescriptions, setTradeDescriptions] = useState({});
+  const [tradeErrors, setTradeErrors] = useState({});
 
-  // State για τη φόρμα
+  const [passwordMessage, setPasswordMessage] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [message, setMessage] = useState("");
+  const [rentPrices, setRentPrices] = useState({});
+  const [rentInputVisible, setRentInputVisible] = useState({});
+  const [uploadMessage, setUploadMessage] = useState("");
+  const [selectedEquipment, setSelectedEquipment] = useState(null);
+
+  const [sellingInputVisible, setSellingInputVisible] = useState({});
+  const [sellingPrices, setSellingPrices] = useState({});
+  const [sellingErrors, setSellingErrors] = useState({});
+  const [sellingComments, setSellingComments] = useState({});
+  const [rentingComments, setRentingComments] = useState({});
+  const [successField, setSuccessField] = useState(null);
+  const [editingField, setEditingField] = useState(null);
+  const [editingEquipment, setEditingEquipment] = useState({});
+
+  const [selectedEquipmentId, setSelectedEquipmentId] = useState(null);
+  const [actionType, setActionType] = useState("");
+  const [actionDate, setActionDate] = useState("");
+  const [recipient, setRecipient] = useState("");
+
+  const [trackingSuccessMessage, setTrackingSuccessMessage] = useState("");
+  const [returnDate, setReturnDate] = useState("");
+
+  const rentInputRef = useRef(null);
+  const tradeInputRef = useRef(null);
+  const sellingInputRef = useRef(null);
+  const modalRef = useRef(null);
+  const inputRef = useRef(null);
+
   const [formData, setFormData] = useState({
     reportLocation: "",
     incidentDescription: "",
@@ -34,7 +74,7 @@ const ProfilePage = () => {
   const fetchUserId = async () => {
     const userEmail = localStorage.getItem("useremail");
     if (!userEmail) {
-      return null; // Επιστρέφει null αν το email δεν υπάρχει
+      return null;
     }
 
     try {
@@ -48,7 +88,7 @@ const ProfilePage = () => {
 
       const result = await response.json();
       if (result.success) {
-        return result.userId; // Επιστρέφει το userId
+        return result.userId;
       } else {
         console.error("Failed to retrieve user ID:", result.message);
         return null;
@@ -62,7 +102,7 @@ const ProfilePage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const userId = await fetchUserId(); // Ανάκτηση του userId μέσω της συνάρτησης fetchUserId
+    const userId = await fetchUserId();
     if (!userId) {
       setMessage2("Missing required field: userId");
       setMessageType2("error");
@@ -76,7 +116,7 @@ const ProfilePage = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          userId, // Προσθήκη του userId στο αίτημα
+          userId,
           reportLocation: formData.reportLocation,
           incidentDescription: formData.incidentDescription,
           serialNumber: selectedSerialNumber,
@@ -105,13 +145,10 @@ const ProfilePage = () => {
     }
   };
 
-  const [message2, setMessage2] = useState("");
-  const [messageType2, setMessageType2] = useState("");
-
   const [activeTab, setActiveTab] = useState(
     localStorage.getItem("activeTab") || "MyProfile"
   );
-  // const [user, setUser] = useState({ name: "", surname: "" });
+
   const [user, setUser] = useState({
     name: "",
     surname: "",
@@ -124,18 +161,9 @@ const ProfilePage = () => {
     price: "",
     situation: "Active",
     description: "",
-    image: null,
+    images: [],
     categoryId: "",
   });
-
-  const [passwordMessage, setPasswordMessage] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [message, setMessage] = useState("");
-
-  const [rentPrices, setRentPrices] = useState({});
-  const [rentInputVisible, setRentInputVisible] = useState({});
-
-  const [uploadMessage, setUploadMessage] = useState("");
 
   const handleProfilePictureChange = async (e) => {
     if (e.target.files && e.target.files[0]) {
@@ -159,7 +187,6 @@ const ProfilePage = () => {
         if (data.success) {
           setUploadMessage(data.message || "");
 
-          // **🔹 Ανανεώνουμε άμεσα την εικόνα**
           fetchProfilePicture();
         } else {
           setUploadMessage(data.message || "Failed to upload profile picture.");
@@ -186,7 +213,7 @@ const ProfilePage = () => {
           setUser({
             name: data.user.Name,
             surname: data.user.Surname,
-            profilePicture: null, // Αρχικά null, θα ενημερωθεί από το άλλο useEffect
+            profilePicture: null,
           });
         }
       } catch (error) {
@@ -195,6 +222,41 @@ const ProfilePage = () => {
     };
 
     fetchUserInfo();
+  }, []);
+
+  const [nickname, setNickname] = useState("");
+
+  useEffect(() => {
+    const fetchNickname = async () => {
+      try {
+        const email = localStorage.getItem("useremail");
+        if (!email) return;
+
+        const response = await fetch(
+          "http://localhost/my-api/get_user_nickname.php",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email }),
+          }
+        );
+
+        const data = await response.json();
+        if (data.success) {
+          setNickname(data.nickname);
+        }
+      } catch (error) {
+        console.error("Error fetching nickname:", error);
+      }
+    };
+
+    fetchNickname();
+
+    const interval = setInterval(() => {
+      fetchNickname();
+    }, 3000);
+
+    return () => clearInterval(interval);
   }, []);
 
   const fetchProfilePicture = useCallback(async () => {
@@ -257,7 +319,6 @@ const ProfilePage = () => {
     fetchUserInfo();
   }, []);
 
-  // Fetch User Data
   useEffect(() => {
     const fetchUserInfo = async () => {
       try {
@@ -281,7 +342,6 @@ const ProfilePage = () => {
     fetchUserInfo();
   }, []);
 
-  //gia na emfanizw ta categories
   useEffect(() => {
     const fetchCategories = async () => {
       try {
@@ -306,7 +366,7 @@ const ProfilePage = () => {
     setRentPrices((prev) => ({ ...prev, [equipmentId]: price }));
   };
 
-  const fetchEquipments = async () => {
+  const fetchEquipments = useCallback(async () => {
     try {
       const email = localStorage.getItem("useremail");
       if (!email) {
@@ -335,131 +395,112 @@ const ProfilePage = () => {
     } catch (error) {
       console.error("Error fetching equipment:", error);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchEquipments();
-  }, []);
+  }, [fetchEquipments]);
 
-  //gia to handle selling equipment
-  const handleSelling = async (equipmentId) => {
-    try {
-      const email = localStorage.getItem("useremail");
+  useEffect(() => {
+    if (message) {
+      const timer = setTimeout(() => {
+        setMessage("");
+      }, 2000);
 
-      if (!email) {
-        console.error("No email found in localStorage");
-        setMessage("No email found. Please log in again.");
-        return;
-      }
+      return () => clearTimeout(timer);
+    }
+  }, [message]);
 
-      const userIdResponse = await fetch(
-        "http://localhost/my-api/get_user_id.php",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email }),
-        }
-      );
+  const handleSellingToggle = async (equipmentId, initialPrice) => {
+    const isCurrentlyVisible = sellingInputVisible[equipmentId];
 
-      const userIdData = await userIdResponse.json();
-      console.log(userIdData);
+    if (isCurrentlyVisible) {
+      const sellingPrice = sellingPrices[equipmentId] || initialPrice;
+      const comment = sellingComments[equipmentId] || "";
 
-      if (!userIdData.success || !userIdData.userId) {
-        console.error("Error fetching user ID:", userIdData.message);
-        setMessage("Failed to fetch user ID. Please try again.");
-        return;
-      }
+      try {
+        const response = await fetch(
+          "http://localhost/my-api/add_to_sale.php",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              equipmentId,
+              sellingPrice,
+              comment,
+              userId: localStorage.getItem("useremail"),
+            }),
+          }
+        );
 
-      const userId = userIdData.userId;
+        const data = await response.json();
 
-      const response = await fetch("http://localhost/my-api/add_to_sale.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ equipmentId, userId }),
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        setSuccessMessages((prev) => ({
-          ...prev,
-          [equipmentId]: "Item added for sale successfully!",
-        }));
-
-        setTimeout(() => {
+        if (data.success) {
           setSuccessMessages((prev) => ({
+            ...prev,
+            [equipmentId]: "Item added for sale successfully!",
+          }));
+
+          setTimeout(() => {
+            setSuccessMessages((prev) => ({
+              ...prev,
+              [equipmentId]: "",
+            }));
+          }, 3000);
+
+          setSellingInputVisible((prev) => ({
+            ...prev,
+            [equipmentId]: false,
+          }));
+
+          setSellingErrors((prev) => ({
             ...prev,
             [equipmentId]: "",
           }));
-        }, 3000);
-      } else {
-        console.error("Error adding item for sale:", data.message);
-        setMessage("Error adding item for sale: " + data.message);
+        } else {
+          setSellingErrors((prev) => ({
+            ...prev,
+            [equipmentId]: data.message || "Error adding item for sale.",
+          }));
+
+          setTimeout(() => {
+            setSellingErrors((prev) => ({
+              ...prev,
+              [equipmentId]: "",
+            }));
+          }, 2000);
+        }
+      } catch (error) {
+        setSellingErrors((prev) => ({
+          ...prev,
+          [equipmentId]: "Unexpected error occurred.",
+        }));
+
+        setTimeout(() => {
+          setSellingErrors((prev) => ({
+            ...prev,
+            [equipmentId]: "",
+          }));
+        }, 2000);
       }
-    } catch (error) {
-      console.error("Error:", error);
-      setMessage("An error occurred while adding the item for sale.");
+    } else {
+      setSellingInputVisible((prev) => ({
+        ...prev,
+        [equipmentId]: true,
+      }));
+
+      setSellingErrors((prev) => ({
+        ...prev,
+        [equipmentId]: "",
+      }));
     }
   };
 
-  const handleTrade = async (equipmentId) => {
-    try {
-      const email = localStorage.getItem("useremail");
-
-      if (!email) {
-        console.error("No email found in localStorage");
-        setMessage("No email found. Please log in again.");
-        return;
-      }
-
-      const userIdResponse = await fetch(
-        "http://localhost/my-api/get_user_id.php",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email }),
-        }
-      );
-
-      const userIdData = await userIdResponse.json();
-      console.log(userIdData);
-
-      if (!userIdData.success || !userIdData.userId) {
-        console.error("Error fetching user ID:", userIdData.message);
-        setMessage("Failed to fetch user ID. Please try again.");
-        return;
-      }
-
-      const userId = userIdData.userId;
-
-      const response = await fetch("http://localhost/my-api/add_to_trade.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ equipmentId, userId }),
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        setSuccessMessages((prev) => ({
-          ...prev,
-          [equipmentId]: "Item added for trade successfully!",
-        }));
-
-        setTimeout(() => {
-          setSuccessMessages((prev) => ({
-            ...prev,
-            [equipmentId]: "",
-          }));
-        }, 3000);
-      } else {
-        console.error("Error adding item for trade:", data.message);
-        setMessage("Error adding item for trade: " + data.message);
-      }
-    } catch (error) {
-      console.error("Error:", error);
-      setMessage("An error occurred while adding the item for trade.");
-    }
+  const handleSellingPriceChange = (equipmentId, value) => {
+    setSellingPrices((prev) => ({
+      ...prev,
+      [equipmentId]: value,
+    }));
   };
 
   useEffect(() => {
@@ -477,8 +518,11 @@ const ProfilePage = () => {
     formData.append("description", newEquipment.description);
     formData.append("email", email_l);
     formData.append("categoryId", newEquipment.categoryId);
-    if (newEquipment.image) {
-      formData.append("image", newEquipment.image);
+
+    if (newEquipment.images && newEquipment.images.length > 0) {
+      newEquipment.images.forEach((image) => {
+        formData.append("images[]", image);
+      });
     }
 
     try {
@@ -489,12 +533,12 @@ const ProfilePage = () => {
           body: formData,
         }
       );
+
       const data = await response.json();
 
       if (data.success) {
         setMessage("Equipment added successfully!");
 
-        // 🔹 Κάνουμε Re-fetch τα αντικείμενα για άμεση ενημέρωση
         fetchEquipments();
 
         setNewEquipment({
@@ -503,7 +547,7 @@ const ProfilePage = () => {
           price: "",
           situation: "Active",
           description: "",
-          image: null,
+          images: [],
           categoryId: "",
         });
       } else {
@@ -566,8 +610,12 @@ const ProfilePage = () => {
   };
 
   const handleRentToggle = async (equipmentId) => {
-    if (rentInputVisible[equipmentId]) {
+    const isCurrentlyVisible = rentInputVisible[equipmentId];
+
+    if (isCurrentlyVisible) {
       const rentalPrice = rentPrices[equipmentId];
+      const rentalComment = rentingComments[equipmentId] || "";
+
       if (!rentalPrice || rentalPrice <= 0) {
         setRentErrors((prev) => ({
           ...prev,
@@ -585,12 +633,14 @@ const ProfilePage = () => {
             body: JSON.stringify({
               equipmentId,
               rentalPrice,
+              rentalComment,
               userId: localStorage.getItem("useremail"),
             }),
           }
         );
 
         const data = await response.json();
+
         if (data.success) {
           setSuccessMessages((prev) => ({
             ...prev,
@@ -603,24 +653,180 @@ const ProfilePage = () => {
               [equipmentId]: "",
             }));
           }, 3000);
-        } else {
+
+          setRentInputVisible((prev) => ({
+            ...prev,
+            [equipmentId]: false,
+          }));
+
           setRentErrors((prev) => ({
             ...prev,
-            [equipmentId]: "Error , adding item for rent: " + data.message,
+            [equipmentId]: "",
           }));
+        } else {
+          if (data.message === "This item is already listed for rent") {
+            setRentErrors((prev) => ({
+              ...prev,
+              [equipmentId]: "This item is already listed for rent.",
+            }));
+          } else {
+            console.error("Error adding item for rent:", data.message);
+          }
         }
       } catch (error) {
         console.error("Error adding item for rent:", error);
       }
-    }
+    } else {
+      setRentInputVisible((prev) => ({
+        ...prev,
+        [equipmentId]: true,
+      }));
 
-    setRentInputVisible((prev) => ({
-      ...prev,
-      [equipmentId]: !prev[equipmentId],
-    }));
+      setRentErrors((prev) => ({
+        ...prev,
+        [equipmentId]: "",
+      }));
+    }
   };
 
-  const [successField, setSuccessField] = useState(null);
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        sellingInputRef.current &&
+        !sellingInputRef.current.contains(event.target)
+      ) {
+        setSellingInputVisible((prev) => ({}));
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        tradeInputRef.current &&
+        !tradeInputRef.current.contains(event.target)
+      ) {
+        setTradeInputVisible({});
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        rentInputRef.current &&
+        !rentInputRef.current.contains(event.target)
+      ) {
+        setRentInputVisible({});
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const handleTradeToggle = async (equipmentId) => {
+    const isCurrentlyVisible = tradeInputVisible[equipmentId];
+
+    if (isCurrentlyVisible) {
+      const tradeDescription = tradeDescriptions[equipmentId] || "";
+
+      try {
+        const response = await fetch(
+          "http://localhost/my-api/add_to_trade.php",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              equipmentId,
+              comment: tradeDescription,
+              userId: localStorage.getItem("useremail"),
+            }),
+          }
+        );
+
+        const text = await response.text();
+        try {
+          const data = JSON.parse(text);
+
+          if (data.success) {
+            setSuccessMessages((prev) => ({
+              ...prev,
+              [equipmentId]: "Item added for trade successfully!",
+            }));
+
+            setTimeout(() => {
+              setSuccessMessages((prev) => ({
+                ...prev,
+                [equipmentId]: "",
+              }));
+            }, 3000);
+
+            setTradeInputVisible((prev) => ({
+              ...prev,
+              [equipmentId]: false,
+            }));
+
+            setTradeDescriptions((prev) => ({
+              ...prev,
+              [equipmentId]: "",
+            }));
+
+            setTradeErrors((prev) => ({
+              ...prev,
+              [equipmentId]: "",
+            }));
+            setTimeout(() => {
+              setTradeErrors((prev) => ({
+                ...prev,
+                [equipmentId]: "",
+              }));
+            }, 2000);
+          } else {
+            setTradeErrors((prev) => ({
+              ...prev,
+              [equipmentId]: data.message,
+            }));
+          }
+        } catch (jsonError) {
+          console.error("Invalid JSON response:", text);
+        }
+      } catch (error) {
+        console.error("Error adding item for trade:", error);
+        setTradeErrors((prev) => ({
+          ...prev,
+          [equipmentId]: "Unexpected error: " + error.message,
+        }));
+      }
+    } else {
+      setTradeInputVisible((prev) => ({
+        ...prev,
+        [equipmentId]: true,
+      }));
+
+      setTradeErrors((prev) => ({
+        ...prev,
+        [equipmentId]: "",
+      }));
+    }
+  };
+
+  const handleTradeDescriptionChange = (equipmentId, value) => {
+    setTradeDescriptions((prev) => ({
+      ...prev,
+      [equipmentId]: value,
+    }));
+  };
 
   const handleSaveField = async (field, value) => {
     console.log("Updating field:", field, "with value:", value);
@@ -645,14 +851,296 @@ const ProfilePage = () => {
       const data = await response.json();
       if (data.success) {
         console.log("Field updated successfully:", data.message);
-        setSuccessField(field); // Θέσε το πεδίο που ενημερώθηκε
-        setTimeout(() => setSuccessField(null), 3000); // Απόκρυψη του μηνύματος μετά από 3 δευτερόλεπτα
+        setSuccessField(field);
+        setTimeout(() => setSuccessField(null), 3000);
       } else {
         console.error("Failed to update field:", data.message);
       }
     } catch (error) {
       console.error("Error updating field:", error);
     }
+  };
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (modalRef.current && !modalRef.current.contains(event.target)) {
+        setShowDescriptionModal(false);
+        setShowHistoryModal(false);
+      }
+    };
+
+    if (showDescriptionModal || showHistoryModal) {
+      document.addEventListener("mousedown", handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showDescriptionModal, showHistoryModal]);
+
+  const handleViewDescription = (equipment) => {
+    setSelectedEquipment(equipment);
+    setEditedDescription(equipment.Description || "No Description");
+    setIsEditing(false);
+    setShowDescriptionModal(true);
+  };
+
+  const handleSaveDescription = async () => {
+    if (!selectedEquipment) return;
+
+    try {
+      const response = await fetch(
+        "http://localhost/my-api/update_description.php",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            equipmentId: selectedEquipment.EquipmentID,
+            newDescription: editedDescription,
+          }),
+        }
+      );
+
+      const data = await response.json();
+      if (data.success) {
+        setUpdateMessage("Description updated successfully!");
+
+        setEquipments((prevEquipments) =>
+          prevEquipments.map((eq) =>
+            eq.EquipmentID === selectedEquipment.EquipmentID
+              ? { ...eq, Description: editedDescription }
+              : eq
+          )
+        );
+
+        setIsEditing(false);
+
+        setTimeout(() => {
+          setUpdateMessage("");
+        }, 2000);
+      } else {
+        setUpdateMessage("Error updating description.");
+      }
+    } catch (error) {
+      console.error("Error updating description:", error);
+      setUpdateMessage("An error occurred while updating.");
+    }
+  };
+
+  const handleEditField = (equipmentId, field, value) => {
+    setEditingEquipment((prev) => ({
+      ...prev,
+      [equipmentId]: {
+        ...prev[equipmentId],
+        [field]: value,
+      },
+    }));
+  };
+
+  const handleSaveEquipment = useCallback(
+    async (equipmentId) => {
+      const updatedData = editingEquipment[equipmentId];
+      if (!updatedData) return;
+
+      try {
+        const response = await fetch(
+          "http://localhost/my-api/update_equipment_fields.php",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              equipmentId,
+              newName: updatedData.EquipmentName,
+              newPrice: updatedData.Price,
+              newSituation: updatedData.Situation,
+            }),
+          }
+        );
+
+        const data = await response.json();
+        if (data.success) {
+          setEditingEquipment((prev) => {
+            const updatedState = { ...prev };
+            delete updatedState[equipmentId];
+            return updatedState;
+          });
+          setEditingField(null);
+          fetchEquipments();
+        } else {
+          alert("Error updating equipment: " + data.message);
+        }
+      } catch (error) {
+        console.error("Error updating equipment:", error);
+      }
+    },
+    [editingEquipment, fetchEquipments]
+  );
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (inputRef.current && !inputRef.current.contains(event.target)) {
+        if (editingField) {
+          handleSaveEquipment(editingField.split("-")[1]);
+          setEditingField(null);
+        }
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [editingField, handleSaveEquipment]);
+
+  const handleUndoSelling = async (equipmentId) => {
+    try {
+      const response = await fetch("http://localhost/my-api/undo_selling.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ equipmentId }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setSuccessMessages((prev) => ({
+          ...prev,
+          [equipmentId]: "Selling action undone!",
+        }));
+
+        setTimeout(() => {
+          setSuccessMessages((prev) => ({
+            ...prev,
+            [equipmentId]: "",
+          }));
+        }, 3000);
+      } else {
+        console.error("Error undoing selling:", data.message);
+      }
+    } catch (error) {
+      console.error("Error undoing selling:", error);
+    }
+  };
+
+  const handleUndoTrading = async (equipmentId) => {
+    try {
+      const response = await fetch("http://localhost/my-api/undo_trading.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ equipmentId }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setSuccessMessages((prev) => ({
+          ...prev,
+          [equipmentId]: "Trading action undone!",
+        }));
+
+        setTimeout(() => {
+          setSuccessMessages((prev) => ({
+            ...prev,
+            [equipmentId]: "",
+          }));
+        }, 3000);
+      } else {
+        console.error("Error undoing trade:", data.message);
+      }
+    } catch (error) {
+      console.error("Error undoing trade:", error);
+    }
+  };
+
+  const handleUndoRenting = async (equipmentId) => {
+    try {
+      const response = await fetch("http://localhost/my-api/undo_renting.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ equipmentId }),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        setSuccessMessages((prev) => ({
+          ...prev,
+          [equipmentId]: "Renting action undone!",
+        }));
+
+        setTimeout(() => {
+          setSuccessMessages((prev) => ({
+            ...prev,
+            [equipmentId]: "",
+          }));
+        }, 3000);
+      } else {
+        console.error("Error undoing rent:", data.message);
+      }
+    } catch (error) {
+      console.error("Error undoing rent:", error);
+    }
+  };
+
+  const openTrackingModal = (equipmentId) => {
+    setSelectedEquipmentId(equipmentId);
+    setShowHistoryModal(true);
+  };
+
+  const handleSubmitTracking = async () => {
+    if (!actionType || !actionDate || !recipient) {
+      setTrackingSuccessMessage("⚠️ Please fill in all required fields.");
+      return;
+    }
+
+    const requestData = {
+      equipmentId: selectedEquipmentId,
+      actionType,
+      actionDate,
+      recipient,
+    };
+
+    if (actionType === "Rent" && returnDate) {
+      requestData.returnDate = returnDate;
+    }
+
+    try {
+      const response = await fetch(
+        "http://localhost/my-api/add_tracking_entry.php",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(requestData),
+        }
+      );
+
+      const data = await response.json();
+
+      if (response.ok && data.success) {
+        setTrackingSuccessMessage("✅ Tracking history updated successfully!");
+
+        setActionType("");
+        setActionDate("");
+        setReturnDate("");
+        setRecipient("");
+
+        setTimeout(() => {
+          setTrackingSuccessMessage("");
+          setShowHistoryModal(false);
+        }, 3000);
+      } else {
+        setTrackingSuccessMessage(
+          `❌ Error: ${data.message || "Unknown error"}`
+        );
+      }
+    } catch (error) {
+      console.error("Error updating tracking history:", error);
+      setTrackingSuccessMessage(
+        "❌ An unexpected error occurred. Please try again."
+      );
+    }
+
+    setTimeout(() => setTrackingSuccessMessage(""), 3000);
   };
 
   return (
@@ -694,7 +1182,11 @@ const ProfilePage = () => {
                   marginBottom: "20px",
                 }}
               >
-                Welcome, {user.name} !
+                Welcome,{" "}
+                <span style={{ color: "lightblue" }}>
+                  {nickname || user?.name || "Guest"}
+                </span>
+                !
               </h2>
 
               <div
@@ -705,7 +1197,6 @@ const ProfilePage = () => {
                   marginBottom: "20px",
                 }}
               >
-                {/* Εικόνα Προφίλ */}
                 <div
                   style={{
                     width: "150px",
@@ -988,7 +1479,6 @@ const ProfilePage = () => {
                   required
                 >
                   <option value="">Select a Category</option>{" "}
-                  {/* Προαιρετική επιλογή */}
                   {categories
                     .filter(
                       (category, index, self) =>
@@ -1007,21 +1497,110 @@ const ProfilePage = () => {
                     ))}
                 </select>
 
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) =>
-                    setNewEquipment({
-                      ...newEquipment,
-                      image: e.target.files[0],
-                    })
-                  }
-                />
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "10px",
+                  }}
+                >
+                  {/* Input για επιλογή εικόνων */}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    onChange={(e) =>
+                      setNewEquipment((prev) => ({
+                        ...prev,
+                        images: prev.images
+                          ? [...prev.images, ...e.target.files]
+                          : [...e.target.files],
+                      }))
+                    }
+                    style={{
+                      padding: "10px",
+                      borderRadius: "5px",
+                      border: "1px solid #555",
+                      backgroundColor: "#333",
+                      color: "#f0f0f0",
+                      cursor: "pointer",
+                    }}
+                  />
 
+                  {/* display image */}
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: "10px",
+                      marginTop: "10px",
+                    }}
+                  >
+                    {newEquipment.images &&
+                      newEquipment.images.map((image, index) => (
+                        <div
+                          key={index}
+                          style={{
+                            position: "relative",
+                            width: "100px",
+                            height: "100px",
+                            borderRadius: "10px",
+                            overflow: "hidden",
+                            boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+                            transition: "transform 0.2s",
+                          }}
+                        >
+                          <img
+                            src={URL.createObjectURL(image)}
+                            alt={`Preview ${index}`}
+                            style={{
+                              width: "100%",
+                              height: "100%",
+                              objectFit: "cover",
+                              borderRadius: "10px",
+                            }}
+                          />
+                          {/* remove button */}
+                          <button
+                            onClick={() =>
+                              setNewEquipment((prev) => ({
+                                ...prev,
+                                images: prev.images.filter(
+                                  (_, i) => i !== index
+                                ),
+                              }))
+                            }
+                            style={{
+                              position: "absolute",
+                              top: "5px",
+                              right: "5px",
+                              background: "rgba(255, 0, 0, 0.8)",
+                              color: "white",
+                              border: "none",
+                              borderRadius: "50%",
+                              width: "22px",
+                              height: "22px",
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              cursor: "pointer",
+                              fontSize: "14px",
+                              fontWeight: "bold",
+                              boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+                            }}
+                          >
+                            ✕
+                          </button>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+
+                <br></br>
                 <button type="submit">Add Equipment</button>
               </form>
 
-              {/* Εμφάνιση μηνύματος */}
               {message && (
                 <p
                   className={
@@ -1044,6 +1623,7 @@ const ProfilePage = () => {
               {equipments && equipments.length > 0 ? (
                 equipments.map((equipment, index) => (
                   <div className="gallery-item" key={index}>
+                    {/* Delete Equipment Button */}
                     <button
                       className="remove-button-top-right"
                       onClick={() =>
@@ -1069,49 +1649,170 @@ const ProfilePage = () => {
                       <FaTimes />
                     </button>
 
-                    {equipment?.Image && (
-                      <img
-                        src={equipment?.Image}
-                        alt={equipment?.EquipmentName || "No Image"}
-                        style={{
-                          width: "100%",
-                          height: "150px",
-                          borderRadius: "12px",
-                          objectFit: "cover",
-                          marginBottom: "10px",
-                        }}
-                      />
-                    )}
-                    <h3>{equipment?.EquipmentName || "No Name"}</h3>
-                    <p>{equipment?.Description || "No Description"}</p>
+                    <EquipmentImagesCarousel
+                      images={equipment.Images}
+                      name={equipment.EquipmentName}
+                    />
+
+                    {/* Editable Name */}
+                    <div className="editable-field">
+                      {editingField === `name-${equipment.EquipmentID}` ? (
+                        <div className="input-with-icon" ref={inputRef}>
+                          <input
+                            type="text"
+                            value={
+                              editingEquipment[equipment.EquipmentID]
+                                ?.EquipmentName ?? equipment.EquipmentName
+                            }
+                            onChange={(e) =>
+                              handleEditField(
+                                equipment.EquipmentID,
+                                "EquipmentName",
+                                e.target.value
+                              )
+                            }
+                            className="editable-input"
+                          />
+                          <p>
+                            <strong>Name:</strong>{" "}
+                            {equipment?.EquipmentName || "No Name"}{" "}
+                            <FaEdit
+                              className="edit-icon-button"
+                              onClick={() =>
+                                setEditingField(`name-${equipment.EquipmentID}`)
+                              }
+                            />
+                          </p>
+                        </div>
+                      ) : (
+                        <p>
+                          <strong>Name:</strong>{" "}
+                          {equipment?.EquipmentName || "No Name"}{" "}
+                          <FaEdit
+                            className="edit-icon-button"
+                            onClick={() =>
+                              setEditingField(`name-${equipment.EquipmentID}`)
+                            }
+                          />
+                        </p>
+                      )}
+                    </div>
+
+                    <p>
+                      <strong>Serial Number:</strong>{" "}
+                      {equipment?.SerialNumber || " "}{" "}
+                    </p>
+
+                    {/* Category */}
                     <p>
                       <strong>Category:</strong>{" "}
                       {equipment?.CategoryName || "Unknown"}
                     </p>
-                    <p>
-                      <strong>Price:</strong>{" "}
-                      {equipment?.Price ? `$${equipment.Price}` : "N/A"}
-                    </p>
-                    <p>
-                      <strong>Serial Number:</strong>{" "}
-                      {equipment?.SerialNumber || "N/A"}
-                    </p>
-                    <p>
-                      <strong>Situation:</strong>{" "}
-                      <span
-                        className={`situation-badge ${
-                          equipment?.Situation === "Active"
-                            ? "situation-active"
-                            : equipment?.Situation === "Stolen"
-                            ? "situation-stolen"
-                            : "situation-default"
-                        }`}
-                      >
-                        {equipment?.Situation || "Unknown"}
-                      </span>
-                    </p>
+
+                    {/* Editable Price */}
+                    <div className="editable-field">
+                      {editingField === `price-${equipment.EquipmentID}` ? (
+                        <div className="input-with-icon" ref={inputRef}>
+                          <input
+                            type="number"
+                            value={
+                              editingEquipment[equipment.EquipmentID]?.Price ??
+                              equipment.Price
+                            }
+                            onChange={(e) =>
+                              handleEditField(
+                                equipment.EquipmentID,
+                                "Price",
+                                e.target.value
+                              )
+                            }
+                            className="editable-input"
+                          />
+                          <p>
+                            <strong>Price:</strong>{" "}
+                            {equipment?.Price ? `$${equipment.Price}` : "N/A"}{" "}
+                            <FaEdit
+                              className="edit-icon-button"
+                              onClick={() =>
+                                setEditingField(
+                                  `price-${equipment.EquipmentID}`
+                                )
+                              }
+                            />
+                          </p>
+                        </div>
+                      ) : (
+                        <p>
+                          <strong>Price:</strong>{" "}
+                          {equipment?.Price ? `$${equipment.Price}` : "N/A"}{" "}
+                          <FaEdit
+                            className="edit-icon-button"
+                            onClick={() =>
+                              setEditingField(`price-${equipment.EquipmentID}`)
+                            }
+                          />
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Editable Situation */}
+                    <div className="editable-field">
+                      {editingField === `situation-${equipment.EquipmentID}` ? (
+                        <div className="input-with-icon" ref={inputRef}>
+                          <select
+                            value={
+                              editingEquipment[equipment.EquipmentID]
+                                ?.Situation ?? equipment.Situation
+                            }
+                            onChange={(e) =>
+                              handleEditField(
+                                equipment.EquipmentID,
+                                "Situation",
+                                e.target.value
+                              )
+                            }
+                            className="editable-input"
+                          >
+                            <option value="Active">Active</option>
+                            <option value="Stolen">Stolen</option>
+                          </select>
+                        </div>
+                      ) : (
+                        <p>
+                          <strong>Situation:</strong>{" "}
+                          <span
+                            className={`situation-badge ${
+                              equipment?.Situation === "Active"
+                                ? "situation-active"
+                                : equipment?.Situation === "Stolen"
+                                ? "situation-stolen"
+                                : "situation-default"
+                            }`}
+                          >
+                            {equipment?.Situation || "Unknown"}
+                          </span>{" "}
+                          <FaEdit
+                            className="edit-icon-button"
+                            onClick={() =>
+                              setEditingField(
+                                `situation-${equipment.EquipmentID}`
+                              )
+                            }
+                          />
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Button to View Description */}
+                    <button
+                      className="option-button"
+                      onClick={() => handleViewDescription(equipment)}
+                    >
+                      View Description
+                    </button>
 
                     {/* Selling, Trading, Renting Options */}
+
                     <div className="item-options">
                       <button
                         className="option-button report-theft-button"
@@ -1123,38 +1824,203 @@ const ProfilePage = () => {
                         Report Theft
                       </button>
 
-                      <button
-                        className="option-button"
-                        onClick={() => handleSelling(equipment?.EquipmentID)}
-                      >
-                        Selling
-                      </button>
-                      <button
-                        className="option-button"
-                        onClick={() => handleTrade(equipment?.EquipmentID)}
-                      >
-                        Trading
-                      </button>
-                      <button
-                        onClick={() => handleRentToggle(equipment?.EquipmentID)}
-                        style={{ marginBottom: "10px" }}
-                      >
-                        Renting
-                      </button>
+                      <div className="item-options">
+                        {/* Selling | Undo */}
+                        <div className="option-group">
+                          <button
+                            className="option-button"
+                            onClick={() =>
+                              handleSellingToggle(
+                                equipment?.EquipmentID,
+                                equipment?.Price
+                              )
+                            }
+                          >
+                            Selling
+                          </button>
+                          <button
+                            className="undo-button"
+                            onClick={() =>
+                              handleUndoSelling(equipment?.EquipmentID)
+                            }
+                          >
+                            Undo
+                          </button>
+                        </div>
 
-                      {/* Εμφάνιση του input field αν είναι ορατό */}
+                        {sellingInputVisible[equipment?.EquipmentID] && (
+                          <div
+                            ref={sellingInputRef}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <input
+                              type="number"
+                              placeholder="Enter selling price (optional)"
+                              value={
+                                sellingPrices[equipment?.EquipmentID] || ""
+                              }
+                              onChange={(e) =>
+                                handleSellingPriceChange(
+                                  equipment?.EquipmentID,
+                                  e.target.value
+                                )
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  e.preventDefault();
+                                  handleSellingToggle(
+                                    equipment?.EquipmentID,
+                                    equipment?.Price
+                                  );
+                                }
+                              }}
+                            />
+                            <input
+                              type="text"
+                              placeholder="Add a comment (optional)"
+                              value={
+                                sellingComments[equipment?.EquipmentID] || ""
+                              }
+                              onChange={(e) =>
+                                setSellingComments((prev) => ({
+                                  ...prev,
+                                  [equipment?.EquipmentID]: e.target.value,
+                                }))
+                              }
+                            />
+                            {sellingErrors[equipment?.EquipmentID] && (
+                              <p
+                                style={{
+                                  color: "red",
+                                  fontSize: "0.9rem",
+                                  marginTop: "5px",
+                                }}
+                              >
+                                {sellingErrors[equipment?.EquipmentID]}
+                              </p>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Trading | Undo */}
+                        <div className="option-group">
+                          <button
+                            className="option-button"
+                            onClick={() =>
+                              handleTradeToggle(equipment?.EquipmentID)
+                            }
+                          >
+                            Trading
+                          </button>
+                          <button
+                            className="undo-button"
+                            onClick={() =>
+                              handleUndoTrading(equipment?.EquipmentID)
+                            }
+                          >
+                            Undo
+                          </button>
+                        </div>
+
+                        {tradeInputVisible[equipment?.EquipmentID] && (
+                          <div
+                            ref={tradeInputRef}
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <input
+                              type="text"
+                              placeholder="Enter trade details (optional)"
+                              value={
+                                tradeDescriptions[equipment?.EquipmentID] || ""
+                              }
+                              onChange={(e) =>
+                                handleTradeDescriptionChange(
+                                  equipment?.EquipmentID,
+                                  e.target.value
+                                )
+                              }
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  handleTradeToggle(equipment?.EquipmentID);
+                                }
+                              }}
+                            />
+                            {tradeErrors[equipment?.EquipmentID] && (
+                              <p
+                                style={{
+                                  color: "red",
+                                  fontSize: "0.9rem",
+                                  marginTop: "5px",
+                                }}
+                              >
+                                {tradeErrors[equipment?.EquipmentID]}
+                              </p>
+                            )}
+                          </div>
+                        )}
+
+                        {/* Renting | Undo */}
+                        <div className="option-group">
+                          <button
+                            className="option-button"
+                            onClick={() =>
+                              handleRentToggle(equipment?.EquipmentID)
+                            }
+                          >
+                            Renting
+                          </button>
+                          <button
+                            className="undo-button"
+                            onClick={() =>
+                              handleUndoRenting(equipment?.EquipmentID)
+                            }
+                          >
+                            Undo
+                          </button>
+                        </div>
+                      </div>
+
                       {rentInputVisible[equipment?.EquipmentID] && (
-                        <input
-                          type="number"
-                          placeholder="Enter rental price"
-                          value={rentPrices[equipment?.EquipmentID] || ""}
-                          onChange={(e) =>
-                            handleRentPriceChange(
-                              equipment?.EquipmentID,
-                              e.target.value
-                            )
-                          }
-                        />
+                        <div
+                          ref={rentInputRef}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <input
+                            type="number"
+                            placeholder="Enter rental price"
+                            value={rentPrices[equipment?.EquipmentID] || ""}
+                            onChange={(e) =>
+                              handleRentPriceChange(
+                                equipment?.EquipmentID,
+                                e.target.value
+                              )
+                            }
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                e.preventDefault();
+                                handleRentToggle(equipment?.EquipmentID);
+                              }
+                            }}
+                          />
+                          <input
+                            type="text"
+                            placeholder="Add a comment (optional)"
+                            value={
+                              rentingComments[equipment?.EquipmentID] || ""
+                            }
+                            onChange={(e) =>
+                              setRentingComments((prev) => ({
+                                ...prev,
+                                [equipment?.EquipmentID]: e.target.value,
+                              }))
+                            }
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") {
+                                handleRentToggle(equipment?.EquipmentID);
+                              }
+                            }}
+                          />
+                        </div>
                       )}
 
                       {successMessages[equipment?.EquipmentID] && (
@@ -1169,7 +2035,6 @@ const ProfilePage = () => {
                         </p>
                       )}
 
-                      {/* error message for rent */}
                       {rentErrors[equipment?.EquipmentID] && (
                         <span
                           style={{
@@ -1182,6 +2047,13 @@ const ProfilePage = () => {
                           {rentErrors[equipment?.EquipmentID]}
                         </span>
                       )}
+
+                      <button
+                        className="update-history-button"
+                        onClick={() => openTrackingModal(equipment.EquipmentID)}
+                      >
+                        Update History
+                      </button>
                     </div>
                   </div>
                 ))
@@ -1197,6 +2069,106 @@ const ProfilePage = () => {
                 </p>
               )}
 
+              {showHistoryModal && (
+                <div className="modal">
+                  <div className="modal-content" ref={modalRef}>
+                    <h2>Update Tracking History</h2>
+
+                    <label>Action Type</label>
+                    <select
+                      value={actionType}
+                      onChange={(e) => setActionType(e.target.value)}
+                    >
+                      <option value="">Select an action</option>
+                      <option value="Sale">Sale</option>
+                      <option value="Rent">Rent</option>
+                      <option value="Trade">Trade</option>
+                    </select>
+
+                    <p style={{ fontWeight: "bold", marginTop: "10px" }}>
+                      {" "}
+                      Date
+                    </p>
+                    <input
+                      type="date"
+                      value={actionDate}
+                      onChange={(e) => setActionDate(e.target.value)}
+                    />
+
+                    {actionType === "Rent" && (
+                      <div className="rent-dates">
+                        <p style={{ fontWeight: "bold", marginTop: "10px" }}>
+                          Rent End Date
+                        </p>
+                        <input
+                          type="date"
+                          value={returnDate}
+                          onChange={(e) => setReturnDate(e.target.value)}
+                        />
+                      </div>
+                    )}
+
+                    <label>Recipient</label>
+                    <input
+                      type="text"
+                      placeholder="Enter recipient's name"
+                      value={recipient}
+                      onChange={(e) => setRecipient(e.target.value)}
+                    />
+
+                    {trackingSuccessMessage && (
+                      <p
+                        style={{
+                          marginTop: "10px",
+                          color: trackingSuccessMessage.includes("successfully")
+                            ? "green"
+                            : "red",
+                          fontWeight: "bold",
+                        }}
+                      >
+                        {trackingSuccessMessage}
+                      </p>
+                    )}
+
+                    <button
+                      className="submit-button"
+                      onClick={handleSubmitTracking}
+                    >
+                      Save
+                    </button>
+                    <button
+                      className="close-modal"
+                      onClick={() => setShowHistoryModal(false)}
+                      style={{
+                        position: "absolute",
+                        top: "10px",
+                        left: "200px",
+                        backgroundColor: "transparent",
+                        border: "none",
+                        fontSize: "18px",
+                        cursor: "pointer",
+                        color: "#333",
+                        zIndex: "1000",
+                      }}
+                    >
+                      <FaTimes />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Modal for description */}
+              <DescriptionModal
+                isOpen={showDescriptionModal}
+                onClose={() => setShowDescriptionModal(false)}
+                selectedEquipment={selectedEquipment}
+                editedDescription={editedDescription}
+                setEditedDescription={setEditedDescription}
+                isEditing={isEditing}
+                setIsEditing={setIsEditing}
+                handleSaveDescription={handleSaveDescription}
+                updateMessage={updateMessage}
+              />
               {/* Modal Popup */}
               {showModal && (
                 <div className="modal">
@@ -1207,14 +2179,14 @@ const ProfilePage = () => {
                       onClick={() => setShowModal(false)}
                       style={{
                         position: "absolute",
-                        top: "10px", // Απόσταση από την κορυφή
-                        left: "200px", // Απόσταση από τη δεξιά πλευρά
-                        backgroundColor: "transparent", // Διαφανές φόντο
-                        border: "none", // Αφαίρεση περιγράμματος
-                        fontSize: "18px", // Μέγεθος γραμματοσειράς
-                        cursor: "pointer", // Στυλ δρομέα
-                        color: "#333", // Χρώμα
-                        zIndex: "1000", // Εξασφαλίζει ότι το κουμπί είναι μπροστά
+                        top: "10px",
+                        left: "200px",
+                        backgroundColor: "transparent",
+                        border: "none",
+                        fontSize: "18px",
+                        cursor: "pointer",
+                        color: "#333",
+                        zIndex: "1000",
                       }}
                     >
                       <FaTimes />

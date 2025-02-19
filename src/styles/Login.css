@@ -1,6 +1,5 @@
-/* Modal Container */
 .login-container {
-  position: relative; /* Τοποθέτηση σε σχέση με το κουμπί κλεισίματος */
+  position: relative;
   background-color: rgba(255, 255, 255, 0.93);
   padding: 30px;
   border-radius: 10px;
@@ -8,7 +7,19 @@
   max-width: 500px;
   width: 100%;
   margin: auto;
+  animation: fadeIn 0.3s ease-in-out;
   text-align: left;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .login-container h1 {
@@ -96,33 +107,30 @@
   margin-top: 10px;
 }
 
-/* Close Button - Circular and Centered */
-/* Close Button - Circular and Centered */
 .close-button2 {
   position: absolute;
-  top: -20px; /* Ρυθμίζει την κάθετη θέση */
-  left: 50%; /* Τοποθετεί το κουμπί στο κέντρο */
-  transform: translateX(-50%); /* Κεντράρει οριζόντια */
+  top: -20px;
+  left: 50%;
+  transform: translateX(-50%);
   width: 40px;
   height: 40px;
   background-color: white;
-  border: 2px solid #003d80; /* Μπλε περίγραμμα */
-  border-radius: 50%; /* Στρογγυλό σχήμα */
+  border: 2px solid #003d80;
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  font-size: 18px; /* Μέγεθος του "X" */
-  color: #003d80; /* Μπλε χρώμα για το "X" */
+  font-size: 18px;
+  color: #003d80;
   font-weight: bold;
   transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 }
 
-/* Hover effect - χωρίς μετακίνηση */
 .close-button2:hover {
-  background-color: white; /* Παραμένει το ίδιο χρώμα */
-  color: #003d80; /* Παραμένει το ίδιο χρώμα */
-  transform: translateX(-50%) scale(1.1); /* Εξασφαλίζει ότι δεν μετακινείται */
-  border: 2px solid #003d80; /* Το περίγραμμα δεν αλλάζει */
+  background-color: white;
+  color: #003d80;
+  transform: translateX(-50%) scale(1.1);
+  border: 2px solid #003d80;
 }

@@ -8,14 +8,19 @@ import Footer from "./components/Footer";
 import Contact from "./components/Contact";
 import Chat from "./components/Chat";
 import Navbar from "./components/Navbar";
-import PrivacyPolicy from "./components/PrivacyPolicy";  
-import TermsOfService from "./components/TermsOfService"; 
+import PrivacyPolicy from "./components/PrivacyPolicy";
+import TermsOfService from "./components/TermsOfService";
+import EquipmentImagesCarousel from "./components/EquipmentImagesCarousel";
 
 const App = () => {
   return (
-    <div className="App" style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+    <div
+      className="App"
+      style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}
+    >
       <Router>
         <Navbar />
+        <EquipmentImagesCarousel />
         <div style={{ flex: 1 }}>
           <Routes>
             <Route path="/" element={<Dashboard />} />
@@ -24,8 +29,8 @@ const App = () => {
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/chat" element={<Chat />} />
-            <Route path="/privacy-policy" element={<PrivacyPolicy />} />  {/* ✅ Διαδρομή Privacy Policy */}
-            <Route path="/terms-of-service" element={<TermsOfService />} /> {/* ✅ Διαδρομή Terms of Service */}
+            <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="/terms-of-service" element={<TermsOfService />} />
           </Routes>
         </div>
         <Footer />

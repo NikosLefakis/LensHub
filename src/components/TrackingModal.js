@@ -2,23 +2,35 @@ import React, { useRef, useEffect } from "react";
 import "../styles/TrackingModal.css";
 import { FaTimes } from "react-icons/fa";
 
-const TrackingModal = ({ isOpen, onClose, equipmentData }) => {
+const TrackingModal = ({
+  isOpen,
+  onClose,
+  equipmentData,
+  equipmentHistory,
+}) => {
   const modalRef = useRef(null);
 
-  // Κλείσιμο modal όταν γίνεται click εκτός
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (modalRef.current && !modalRef.current.contains(event.target)) {
-        onClose(); // Κλείσιμο modal αν έγινε click εκτός του
+        onClose();
+      }
+    };
+
+    const handleEscapeKey = (event) => {
+      if (event.key === "Escape") {
+        onClose();
       }
     };
 
     if (isOpen) {
       document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener("keydown", handleEscapeKey);
     }
 
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleEscapeKey);
     };
   }, [isOpen, onClose]);
 
@@ -52,7 +64,6 @@ const TrackingModal = ({ isOpen, onClose, equipmentData }) => {
               <strong>Owner:</strong> {equipmentData.Owner}
             </p>
 
-            {/* Εμφάνιση incident info μόνο αν το situation είναι "Stolen" */}
             {equipmentData.Situation === "Stolen" && (
               <>
                 {equipmentData.IncidentDescription && (
@@ -70,17 +81,42 @@ const TrackingModal = ({ isOpen, onClose, equipmentData }) => {
               </>
             )}
 
-            <h3>Tracking History</h3>
-            <ul>
-              {equipmentData.history && equipmentData.history.length > 0 ? (
-                equipmentData.history.map((entry, index) => (
-                  <li key={index}>
-                    <strong>{entry.ChangeDate}:</strong>{" "}
-                    {entry.PreviousSituation}
-                  </li>
-                ))
+            <h3 className="tracking-header">Tracking History</h3>
+            <ul className="tracking-list">
+              {equipmentHistory && equipmentHistory.length > 0 ? (
+                equipmentHistory.map((entry, index) => {
+                  const actionDate = entry.ActionDate.split(" ")[0];
+                  const returnDate = entry.ReturnDate
+                    ? entry.ReturnDate.split(" ")[0]
+                    : null;
+
+                  const today = new Date().toISOString().split("T")[0];
+
+                  return (
+                    <li key={index} className="tracking-item">
+                      {entry.ActionType === "Rent" ? (
+                        <>
+                          <strong>Rented:</strong> {actionDate} →
+                          <strong> Returned:</strong>{" "}
+                          {returnDate
+                            ? new Date(returnDate) > new Date(today)
+                              ? `Will be returned on ${returnDate}`
+                              : returnDate
+                            : "Ongoing rental"}
+                          <br />
+                          <strong>To:</strong> {entry.Recipient}
+                        </>
+                      ) : (
+                        <>
+                          <strong>{actionDate}:</strong> {entry.ActionType} to{" "}
+                          <strong>{entry.Recipient}</strong>
+                        </>
+                      )}
+                    </li>
+                  );
+                })
               ) : (
-                <p>No tracking history found.</p>
+                <p className="no-history">No tracking history found.</p>
               )}
             </ul>
           </>

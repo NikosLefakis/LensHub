@@ -13,6 +13,8 @@ import Chat from "./Chat";
 import TrackingModal from "./TrackingModal";
 
 const Navbar = ({ onSearch, onCategorySelect }) => {
+  
+  const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMessagesOpen, setIsMessagesOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -29,13 +31,19 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
 
   const [isTrackingModalOpen, setIsTrackingModalOpen] = useState(false);
   const [equipmentData, setEquipmentData] = useState(null);
+  const [equipmentHistory, setEquipmentHistory] = useState([]);
+  const { useremail } = {};
+  const [messageSearch, setMessageSearch] = useState("");
+  const [filterDate, setFilterDate] = useState("");
 
-  /* cart feauture */
+  const messagesRef = useRef(null);
+  const profileRef = useRef(null);
+  const cartRef = useRef(null);
 
   useEffect(() => {
     const checkLoginStatus = () => {
       const useremail = localStorage.getItem("useremail");
-      setIsLoggedIn(!!useremail); // Αν υπάρχει email => true, αλλιώς false
+      setIsLoggedIn(!!useremail);
     };
 
     checkLoginStatus();
@@ -45,26 +53,22 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
   }, []);
 
   useEffect(() => {
-    // Ενημέρωση κατάστασης από το localStorage
     const loggedInStatus = localStorage.getItem("isLoggedIn") === "true";
     setIsLoggedIn(loggedInStatus);
   }, [isLoginModalOpen]);
+
+  useEffect(() => {
+    const storedEmail = localStorage.getItem("useremail");
+    setIsLoggedIn(!!storedEmail);
+  }, [useremail]);
 
   const toggleLoginModal = () => {
     setIsLoginModalOpen((prev) => !prev);
   };
 
-  const { useremail } = {};
-
   const openChat = (msg) => {
     setSelectedMessage(msg);
   };
-
-  const messagesRef = useRef(null);
-  const profileRef = useRef(null);
-  const cartRef = useRef(null);
-
-  const navigate = useNavigate();
 
   const toggleMenu = () => {
     setIsMenuOpen(!isMenuOpen);
@@ -77,21 +81,19 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
   const toggleMessages = () => {
     setIsMessagesOpen((prev) => !prev);
     if (!isMessagesOpen) {
-      fetchMessages(); // Φόρτωση μηνυμάτων κάθε φορά που ανοίγει
+      fetchMessages();
     }
   };
 
   const handleClickOutside = (event) => {
-    // Αν το κλικ είναι εκτός του dropdown των μηνυμάτων
     if (messagesRef.current && !messagesRef.current.contains(event.target)) {
       setIsMessagesOpen(false);
     }
-    // Αν το κλικ είναι εκτός του dropdown του προφίλ
+
     if (profileRef.current && !profileRef.current.contains(event.target)) {
       setIsDropdownOpen(false);
     }
     if (cartRef.current && !cartRef.current.contains(event.target)) {
-      // setIsCartOpen(false); // Κλείσιμο του cart αν το κλικ είναι εκτός
     }
   };
 
@@ -105,16 +107,15 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
   const handleLogout = () => {
     localStorage.removeItem("useremail");
     localStorage.setItem("isLoggedIn", "false");
-    setIsLoggedIn(false); // Ενημέρωσε την κατάσταση
-    setIsDropdownOpen(false); // Κλείσε το dropdown
-    // clearCart();
+    setIsLoggedIn(false);
+    setIsDropdownOpen(false);
     navigate("/");
   };
 
   const handleLogin = () => {
     localStorage.setItem("isLoggedIn", "true");
-    setIsLoggedIn(true); // Ενημέρωσε την κατάσταση
-    setIsLoginModalOpen(false); // Κλείσε το modal
+    setIsLoggedIn(true);
+    setIsLoginModalOpen(false);
   };
 
   const handleSearchChange = (e) => {
@@ -126,26 +127,24 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
   };
 
   const handleSerialSearch = async () => {
-    if (!serialNumber.trim()) {
-      alert("Please enter a serial number.");
-      return;
-    }
+    if (!serialNumber) return;
 
     try {
       const response = await fetch(
-        `http://localhost/my-api/track_equipment.php?serial=${serialNumber}`
+        `http://localhost/my-api/get_tracking_log.php?serial=${serialNumber}`
       );
       const data = await response.json();
 
       if (data.success) {
-        setEquipmentData(data.history[0]); // Παίρνουμε το πρώτο αντικείμενο
+        setEquipmentData(data.equipment);
+        setEquipmentHistory(data.history);
       } else {
-        setEquipmentData(null);
+        alert(data.message);
       }
 
-      setIsTrackingModalOpen(true); // Άνοιγμα του modal
+      setIsTrackingModalOpen(true);
     } catch (error) {
-      console.error("Error fetching tracking data:", error);
+      console.error("Error fetching tracking history:", error);
     }
   };
 
@@ -158,7 +157,7 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
 
   useEffect(() => {
     const fetchUserID = async () => {
-      const email = localStorage.getItem("useremail"); // Παίρνουμε το email από το localStorage
+      const email = localStorage.getItem("useremail");
       if (!email) {
         setError("User email not available.");
         return;
@@ -178,7 +177,7 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
 
         const data = await response.json();
         if (data.success) {
-          localStorage.setItem("userID", data.userId); // Αποθήκευση του UserID στο localStorage
+          localStorage.setItem("userID", data.userId);
         } else {
           setError(data.message || "Failed to retrieve UserID.");
         }
@@ -190,10 +189,6 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
 
     fetchUserID();
   }, []);
-
-  const [messageSearch, setMessageSearch] = useState(""); // 🛠️ Αλλαγή από searchQuery
-
-  const [filterDate, setFilterDate] = useState(""); // Αρχική τιμή: All Time
 
   const fetchMessages = useCallback(async () => {
     const userEmail = localStorage.getItem("useremail");
@@ -218,14 +213,14 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
       const text = await response.text();
 
       if (!text.trim()) {
-        throw new Error("❌ Empty response from server");
+        throw new Error("Empty response from server");
       }
 
       const data = JSON.parse(text);
       if (data.success) {
         setMessages(data.messages);
       } else {
-        setMessages([]); // Καθαρίζει τη λίστα αν δεν υπάρχουν αποτελέσματα
+        setMessages([]);
       }
     } catch (error) {
       console.error("Network error fetching messages:", error);
@@ -254,7 +249,7 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
       if (data.success) {
         setMessages((prevMessages) =>
           prevMessages.filter((msg) => msg.MessageID !== messageID)
-        ); // Αφαίρεση του μηνύματος από τη λίστα
+        );
       } else {
         console.error("Failed to delete message:", data.message);
       }
@@ -265,16 +260,11 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
 
   const handleProfileClick = () => {
     if (!isLoggedIn) {
-      toggleLoginModal(); // Εμφάνισε το modal αν δεν είναι συνδεδεμένος
+      toggleLoginModal();
     } else {
-      setIsDropdownOpen((prev) => !prev); // Εναλλαγή dropdown αν είναι συνδεδεμένος
+      setIsDropdownOpen((prev) => !prev);
     }
   };
-
-  useEffect(() => {
-    const storedEmail = localStorage.getItem("useremail");
-    setIsLoggedIn(!!storedEmail);
-  }, [useremail]);
 
   return (
     <nav className="navbar">
@@ -286,7 +276,7 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
         <div
           className="navbar-logo"
           onClick={() => navigate("/dashboard")}
-          style={{ marginLeft: "35px", cursor: "pointer" }}
+          style={{ marginLeft: "20px", cursor: "pointer" }}
         >
           LensHub
         </div>
@@ -306,17 +296,23 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
             placeholder="Enter Serial Number"
             value={serialNumber}
             onChange={(e) => setSerialNumber(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                handleSerialSearch();
+              }
+            }}
           />
           <button className="search-button" onClick={handleSerialSearch}>
             <FaSearch />
           </button>
         </div>
 
-        {/* 📦 Modal Tracking */}
+        {/* Modal Tracking */}
         <TrackingModal
           isOpen={isTrackingModalOpen}
           onClose={() => setIsTrackingModalOpen(false)}
           equipmentData={equipmentData}
+          equipmentHistory={equipmentHistory}
         />
 
         <div className="navbar-right">
@@ -333,30 +329,8 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
         </div>
 
         <div className="navbar-right">
-          {/* Cart Icon */}
-
           <div className="cart-dropdown">
             <FaShoppingCart className="icon" />
-            {/* {isCartOpen && (
-        <div className="cart-menu">
-          <h3>Your Cart</h3>
-          {!isLoggedIn ? (
-            <p>Please log in to view your cart.</p>
-          ) : cart.length > 0 ? (
-            <ul>
-            {cart.map((item, index) => (
-              <li key={item.CartID || item.EquipmentID || `cart-item-${index}`}>
-                <span>{item.EquipmentName} - ${item.Price}</span>
-                <button onClick={() => removeFromCart(item.CartID)}>Remove</button>
-              </li>
-            ))}
-          </ul>
-          
-          ) : (
-            <p>Your cart is empty.</p>
-          )}
-        </div>
-      )} */}
           </div>
 
           {/* Messages Icon */}
@@ -370,7 +344,6 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
               <div className="messages-menu">
                 <h2 className="messages-title">Your Messages</h2>
 
-                {/* 🔍 Αναζήτηση */}
                 <div className="message-filters">
                   <input
                     type="text"
@@ -394,7 +367,7 @@ const Navbar = ({ onSearch, onCategorySelect }) => {
                   </select>
                 </div>
 
-                {/* 📬 Λίστα Μηνυμάτων */}
+                {/*  Message List */}
                 {!isLoggedIn ? (
                   <p className="no-messages">
                     Please log in to view your messages.

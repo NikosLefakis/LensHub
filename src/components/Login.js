@@ -4,12 +4,12 @@ import "../styles/Login.css";
 import Register from "./Register";
 import { FaTimes } from "react-icons/fa";
 
-const Login = ({ onLogin, closeModal }) => {
+const Login = ({ closeModal }) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loginMessage, setLoginMessage] = useState("");
   const [messageType, setMessageType] = useState("");
-  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false); // Διαχείριση modal εγγραφής
+  const [isRegisterModalOpen, setIsRegisterModalOpen] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
@@ -35,9 +35,9 @@ const Login = ({ onLogin, closeModal }) => {
         localStorage.setItem("isLoggedIn", "true");
         localStorage.setItem("useremail", email);
         setMessageType("success");
-        setLoginMessage("Login successful!");
+        setLoginMessage("Login successfully!");
         setTimeout(() => {
-          closeModal(); // Κλείσιμο modal
+          closeModal();
           navigate("/dashboard");
         }, 1000);
       } else {
@@ -52,11 +52,11 @@ const Login = ({ onLogin, closeModal }) => {
   };
 
   const openRegisterModal = () => {
-    setIsRegisterModalOpen(true); // Άνοιγμα modal εγγραφής
+    setIsRegisterModalOpen(true);
   };
 
   const closeRegisterModal = () => {
-    setIsRegisterModalOpen(false); // Κλείσιμο modal εγγραφής
+    setIsRegisterModalOpen(false);
   };
 
   return (
@@ -65,7 +65,6 @@ const Login = ({ onLogin, closeModal }) => {
         <Register closeModal={closeRegisterModal} />
       ) : (
         <div className="login-container">
-          {/* Close Button */}
           <button className="close-button2" onClick={closeModal}>
             <FaTimes />
           </button>
@@ -94,17 +93,13 @@ const Login = ({ onLogin, closeModal }) => {
             </button>
           </form>
 
-          {/* Εμφάνιση μηνύματος */}
           {loginMessage && (
             <p className={`login-message ${messageType}`}>{loginMessage}</p>
           )}
 
           <p className="register-redirect">
             Don't have an account?{" "}
-            <span
-              className="register-link"
-              onClick={openRegisterModal} // Άνοιγμα modal εγγραφής
-            >
+            <span className="register-link" onClick={openRegisterModal}>
               Register
             </span>
           </p>

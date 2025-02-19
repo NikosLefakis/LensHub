@@ -4,8 +4,8 @@ import "../styles/MessageModal.css";
 const MessageModal = ({ isOpen, onClose, item }) => {
   const [message, setMessage] = useState("");
   const [senderID, setSenderID] = useState(null);
-  const [feedback, setFeedback] = useState(""); // Κατάσταση για μηνύματα
-  const [feedbackType, setFeedbackType] = useState(""); // Κατάσταση για τον τύπο του μηνύματος
+  const [feedback, setFeedback] = useState("");
+  const [feedbackType, setFeedbackType] = useState("");
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -67,9 +67,9 @@ const MessageModal = ({ isOpen, onClose, item }) => {
 
   const hideFeedbackAfterTimeout = (callback) => {
     setTimeout(() => {
-      setFeedback(""); // Καθαρισμός μηνύματος
-      setFeedbackType(""); // Καθαρισμός τύπου μηνύματος
-      if (callback) callback(); // Κλήση callback αν παρέχεται (π.χ. για να κλείσει το modal)
+      setFeedback("");
+      setFeedbackType("");
+      if (callback) callback();
     }, 2000);
   };
 
@@ -113,7 +113,6 @@ const MessageModal = ({ isOpen, onClose, item }) => {
 
       const receiverID = receiverData.userId;
 
-      // Αποστολή του μηνύματος με το ItemType
       const response = await fetch("http://localhost/my-api/save_message.php", {
         method: "POST",
         headers: {
@@ -124,7 +123,7 @@ const MessageModal = ({ isOpen, onClose, item }) => {
           ReceiverID: receiverID,
           EquipmentID: item.EquipmentID,
           MessageText: message,
-          ItemType: item.ItemType, // Προσθήκη του ItemType
+          ItemType: item.ItemType,
         }),
       });
 
@@ -133,8 +132,8 @@ const MessageModal = ({ isOpen, onClose, item }) => {
       if (data.success) {
         setFeedbackType("success");
         setFeedback("Message sent successfully!");
-        setMessage(""); // Καθαρισμός του πεδίου μηνύματος
-        hideFeedbackAfterTimeout(onClose); // Κλείνει το modal μετά από 2 δευτερόλεπτα
+        setMessage("");
+        hideFeedbackAfterTimeout(onClose);
       } else {
         setFeedbackType("error");
         setFeedback("Failed to send the message: " + data.message);

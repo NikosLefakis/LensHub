@@ -4,8 +4,10 @@ import Navbar from "./Navbar";
 import MessageModal from "./MessageModal";
 import "../styles/Dashboard.css";
 import { FaShoppingCart } from "react-icons/fa";
+import EquipmentImagesCarousel from "./EquipmentImagesCarousel";
 
 const Dashboard = () => {
+
   const navigate = useNavigate();
   const [itemsForSale, setItemsForSale] = useState([]);
   const [itemsForRent, setItemsForRent] = useState([]);
@@ -14,13 +16,14 @@ const Dashboard = () => {
   const [selectedCategory, setSelectedCategory] = useState("");
   const [selectedItem, setSelectedItem] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [expandedItems, setExpandedItems] = useState({});
 
   const location = useLocation();
 
   useEffect(() => {
     if (location.pathname === "/dashboard") {
-      setSelectedCategory(""); // Reset της κατηγορίας όταν πας στην αρχική
-      setSearchQuery(""); // Προαιρετικά reset και της αναζήτησης
+      setSelectedCategory(""); 
+      setSearchQuery("");
     }
   }, [location.pathname]);
 
@@ -49,12 +52,11 @@ const Dashboard = () => {
         const rentData = await rentResponse.json();
         const tradeData = await tradeResponse.json();
 
-        // Επεξεργασία δεδομένων πριν το set
         if (saleData.success) {
           setItemsForSale(
             saleData.items.map((item) => ({
               ...item,
-              EquipmentID: item.EquipmentID, // Βεβαιώνεται ότι το EquipmentID περνάει σωστά
+              EquipmentID: item.EquipmentID,
             }))
           );
         }
@@ -63,7 +65,7 @@ const Dashboard = () => {
           setItemsForRent(
             rentData.items.map((item) => ({
               ...item,
-              EquipmentID: item.EquipmentID, // Ανάθεση του EquipmentID για Rent
+              EquipmentID: item.EquipmentID,
             }))
           );
         }
@@ -72,7 +74,7 @@ const Dashboard = () => {
           setItemsForTrade(
             tradeData.items.map((item) => ({
               ...item,
-              EquipmentID: item.EquipmentID, // Ανάθεση του EquipmentID για Trade
+              EquipmentID: item.EquipmentID,
             }))
           );
         }
@@ -90,10 +92,9 @@ const Dashboard = () => {
   );
 
   const handleCardClick = (item) => {
-    // Χρησιμοποιούμε μόνο το EquipmentID για συνέπεια
     setSelectedItem({
       ...item,
-      EquipmentID: item.EquipmentID, // Σιγουρεύουμε ότι το EquipmentID περνά σωστά
+      EquipmentID: item.EquipmentID,
     });
 
     if (!item.EquipmentID) {
@@ -108,15 +109,21 @@ const Dashboard = () => {
     setSelectedItem(null);
   };
 
-  // const [isExpanded, setIsExpanded] = useState(false);
-  const [expandedItems, setExpandedItems] = useState({});
-
   const toggleExpand = (e, itemId) => {
-    e.stopPropagation(); // Σταματά τη διάδοση του event στο parent
+    e.stopPropagation();
 
     setExpandedItems((prev) => ({
       ...prev,
-      [itemId]: !prev[itemId], // Αντιστρέφει την κατάσταση μόνο για αυτήν την κάρτα
+      [itemId]: !prev[itemId],
+    }));
+  };
+
+  const [expandedTheftReports, setExpandedTheftReports] = useState({});
+
+  const toggleTheftReport = (itemId) => {
+    setExpandedTheftReports((prev) => ({
+      ...prev,
+      [itemId]: !prev[itemId],
     }));
   };
 
@@ -126,37 +133,92 @@ const Dashboard = () => {
         onSearch={(query) => setSearchQuery(query)}
         onCategorySelect={(category) => setSelectedCategory(category)}
       />
+
       <div className="dashboard-container">
         {/* Sale Section */}
         <div className="section">
-          <h2>
-            <span style={{ marginRight: "10px", color: "#ff8800" }}>🛒</span>
-            Items for Sale
-          </h2>
+          <div className="section-header">
+            <div className="animated-line left"></div>
+
+            <h2>
+              <span style={{ marginRight: "5px", color: "#ff8800" }}>🛒</span>
+              Items for Sale
+            </h2>
+
+            <div className="animated-line right"></div>
+          </div>
+
           <div className="items-container">
             {filteredItemsForSale.length > 0 ? (
               filteredItemsForSale.map((item) => (
                 <div className="item-card" key={item.ItemID}>
-                  <img
-                    src={item.Image}
-                    alt={item.EquipmentName}
-                    className="item-image"
-                  />
+                  <div className="item-image-container">
+                    <EquipmentImagesCarousel
+                      key={item.ItemID}
+                      images={Array.isArray(item.Images) ? item.Images : []}
+                      name={item.EquipmentName}
+                    />
+                  </div>
+
                   <div className="item-price-container">${item.Price}</div>
                   <h3 className="item-title">{item.EquipmentName}</h3>
-                  {/* Περισσότερες πληροφορίες με dropdown effect */}
-                  {/* Εμφάνιση επιπλέον περιγραφής αν είναι expanded */}
+
                   {expandedItems[item.ItemID] && (
-                    <p className="description">
-                      <strong>Category:</strong> {item.CategoryName}
-                      <br></br>
-                      <strong>Serial Number:</strong> {item.SerialNumber}
-                      <br></br>
-                      <strong>Description:</strong> {item.Description}
-                    </p>
+                    <div className="description">
+                      <p>
+                        <strong>Category:</strong> {item.CategoryName}
+                      </p>
+                      <p>
+                        <strong>Serial Number:</strong> {item.SerialNumber}
+                      </p>
+                      <p>
+                        <strong>Description:</strong> {item.Description}
+                      </p>
+
+                      <p>
+                        <strong>Situation:</strong>{" "}
+                        <span
+                          className={`situation-badge ${
+                            item.Situation === "Active"
+                              ? "situation-active"
+                              : item.Situation === "Stolen"
+                              ? "situation-stolen"
+                              : "situation-default"
+                          }`}
+                        >
+                          {item.Situation || "Unknown"}
+                        </span>
+                      </p>
+
+                      {item.Situation === "Stolen" && item.ReportLocation && (
+                        <>
+                          <button
+                            className="toggle-button2"
+                            onClick={() => toggleTheftReport(item.ItemID)}
+                          >
+                            {expandedTheftReports[item.ItemID]
+                              ? "Hide Theft Report"
+                              : "Show Theft Report"}
+                          </button>
+
+                          {expandedTheftReports[item.ItemID] && (
+                            <div className="theft-report">
+                              <h3>Theft Report</h3>
+                              <p>
+                                <strong>Location:</strong> {item.ReportLocation}
+                              </p>
+                              <p>
+                                <strong>Description:</strong>{" "}
+                                {item.IncidentDescription}
+                              </p>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
                   )}
-                  {/* Κουμπί Show More / Less */}
-                  {/* Κουμπί για εμφάνιση περισσότερων πληροφοριών */}
+
+                  {/* Show More Button */}
                   <button
                     className="toggle-button"
                     onClick={(e) => toggleExpand(e, item.ItemID)}
@@ -165,14 +227,31 @@ const Dashboard = () => {
                   </button>
                   <button
                     className="add-to-cart-button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                     
-                    }}
+                    onClick={(e) => e.stopPropagation()}
                   >
                     <FaShoppingCart style={{ marginRight: "8px" }} />
                     Add to Cart
                   </button>
+
+                  {/* Seller Info */}
+                  <div className="user-info">
+                    {item.UserImage ? (
+                      <img
+                        src={item.UserImage}
+                        alt={item.UserName}
+                        className="user-image"
+                      />
+                    ) : (
+                      <span>No image available</span>
+                    )}
+                    <p>
+                      This item is available for selling by{" "}
+                      <strong>{item.UserName}</strong>.
+                    </p>
+                    {item.comment && (
+                      <div className="trade-comment">{item.comment}</div>
+                    )}
+                  </div>
                 </div>
               ))
             ) : (
@@ -183,34 +262,90 @@ const Dashboard = () => {
 
         {/* Rent Section */}
         <div className="section">
-          <h2>
-            <span style={{ marginRight: "10px", color: "#ff8800" }}>💵</span>
-            Items for Rent
-          </h2>
+          <div className="section-header">
+            <div className="animated-line left"></div>
+
+            <h2>
+              <span style={{ marginRight: "5px", color: "#ff8800" }}>💵</span>
+              Items for Rent
+            </h2>
+
+            <div className="animated-line right"></div>
+          </div>
+
           <div className="items-container">
             {itemsForRent.length > 0 ? (
               itemsForRent.map((item) => (
                 <div
                   className="item-card"
                   key={item.ItemID}
-                  onClick={() => handleCardClick({ ...item, ItemType: "Rent" })} // Προσθήκη ItemType
+                  onClick={() => handleCardClick({ ...item, ItemType: "Rent" })}
                 >
-                  <img
-                    src={item.Image}
-                    alt={item.EquipmentName}
-                    className="item-image"
-                  />
+                  <div className="item-image-container">
+                    <EquipmentImagesCarousel
+                      key={item.ItemID}
+                      images={Array.isArray(item.Images) ? item.Images : []}
+                      name={item.EquipmentName}
+                    />
+                  </div>
                   <div className="item-price-container">${item.Price}</div>
                   <h3 className="item-title">{item.EquipmentName}</h3>
+
                   {expandedItems[item.ItemID] && (
-                    <p className="description">
-                      <strong>Category:</strong> {item.CategoryName}
-                      <br></br>
-                      <strong>Serial Number:</strong> {item.SerialNumber}
-                      <br></br>
-                      <strong>Description:</strong> {item.Description}
-                    </p>
+                    <div className="description">
+                      <p>
+                        <strong>Category:</strong> {item.CategoryName}
+                      </p>
+                      <p>
+                        <strong>Serial Number:</strong> {item.SerialNumber}
+                      </p>
+                      <p>
+                        <strong>Description:</strong> {item.Description}
+                      </p>
+
+                      <p>
+                        <strong>Situation:</strong>{" "}
+                        <span
+                          className={`situation-badge ${
+                            item.Situation === "Active"
+                              ? "situation-active"
+                              : item.Situation === "Stolen"
+                              ? "situation-stolen"
+                              : "situation-default"
+                          }`}
+                        >
+                          {item.Situation || "Unknown"}
+                        </span>
+                      </p>
+
+                      {item.Situation === "Stolen" && item.ReportLocation && (
+                        <>
+                          <button
+                            className="toggle-button2"
+                            onClick={() => toggleTheftReport(item.ItemID)}
+                          >
+                            {expandedTheftReports[item.ItemID]
+                              ? "Hide Theft Report"
+                              : "Show Theft Report"}
+                          </button>
+
+                          {expandedTheftReports[item.ItemID] && (
+                            <div className="theft-report">
+                              <h3>Theft Report</h3>
+                              <p>
+                                <strong>Location:</strong> {item.ReportLocation}
+                              </p>
+                              <p>
+                                <strong>Description:</strong>{" "}
+                                {item.IncidentDescription}
+                              </p>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
                   )}
+
                   <button
                     className="toggle-button"
                     onClick={(e) => toggleExpand(e, item.ItemID)}
@@ -232,6 +367,9 @@ const Dashboard = () => {
                       This item is available for renting by{" "}
                       <strong>{item.UserName}</strong>.
                     </p>
+                    {item.comment && (
+                      <p className="trade-comment">{item.comment}</p>
+                    )}
                   </div>
                 </div>
               ))
@@ -243,10 +381,17 @@ const Dashboard = () => {
 
         {/* Trade Section */}
         <div className="section">
-          <h2>
-            <span style={{ marginRight: "10px", color: "#ff8800" }}>🔄</span>
-            Items for Trade
-          </h2>
+          <div className="section-header">
+            <div className="animated-line left"></div>
+
+            <h2>
+              <span style={{ marginRight: "5px", color: "#ff8800" }}>🔄</span>
+              Items for Trade
+            </h2>
+
+            <div className="animated-line right"></div>
+          </div>
+
           <div className="items-container">
             {itemsForTrade.length > 0 ? (
               itemsForTrade.map((item) => (
@@ -255,23 +400,72 @@ const Dashboard = () => {
                   key={item.ItemID}
                   onClick={() =>
                     handleCardClick({ ...item, ItemType: "Trade" })
-                  } // Προσθήκη ItemType
+                  }
                 >
-                  <img
-                    src={item.Image}
-                    alt={item.EquipmentName}
-                    className="item-image"
-                  />
+                  <div className="item-image-container">
+                    <EquipmentImagesCarousel
+                      key={item.ItemID}
+                      images={Array.isArray(item.Images) ? item.Images : []}
+                      name={item.EquipmentName}
+                    />
+                  </div>
                   <h3 className="item-title">{item.EquipmentName}</h3>
+
                   {expandedItems[item.ItemID] && (
-                    <p className="description">
-                      <strong>Category:</strong> {item.CategoryName}
-                      <br></br>
-                      <strong>Serial Number:</strong> {item.SerialNumber}
-                      <br></br>
-                      <strong>Description:</strong> {item.Description}
-                    </p>
+                    <div className="description">
+                      <p>
+                        <strong>Category:</strong> {item.CategoryName}
+                      </p>
+                      <p>
+                        <strong>Serial Number:</strong> {item.SerialNumber}
+                      </p>
+                      <p>
+                        <strong>Description:</strong> {item.Description}
+                      </p>
+
+                      <p>
+                        <strong>Situation:</strong>{" "}
+                        <span
+                          className={`situation-badge ${
+                            item.Situation === "Active"
+                              ? "situation-active"
+                              : item.Situation === "Stolen"
+                              ? "situation-stolen"
+                              : "situation-default"
+                          }`}
+                        >
+                          {item.Situation || "Unknown"}
+                        </span>
+                      </p>
+
+                      {item.Situation === "Stolen" && item.ReportLocation && (
+                        <>
+                          <button
+                            className="toggle-button2"
+                            onClick={() => toggleTheftReport(item.ItemID)}
+                          >
+                            {expandedTheftReports[item.ItemID]
+                              ? "Hide Theft Report"
+                              : "Show Theft Report"}
+                          </button>
+
+                          {expandedTheftReports[item.ItemID] && (
+                            <div className="theft-report">
+                              <h3>Theft Report</h3>
+                              <p>
+                                <strong>Location:</strong> {item.ReportLocation}
+                              </p>
+                              <p>
+                                <strong>Description:</strong>{" "}
+                                {item.IncidentDescription}
+                              </p>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
                   )}
+
                   <button
                     className="toggle-button"
                     onClick={(e) => toggleExpand(e, item.ItemID)}
@@ -289,10 +483,17 @@ const Dashboard = () => {
                     ) : (
                       <span>No image available</span>
                     )}
-                    <p>
-                      This item is available for trading by{" "}
-                      <strong>{item.UserName}</strong>.
-                    </p>
+
+                    <div className="user-details">
+                      <p>
+                        This item is available for trading by{" "}
+                        <strong>{item.UserName}</strong>.
+                      </p>
+
+                      {item.comment && (
+                        <p className="trade-comment">{item.comment}</p>
+                      )}
+                    </div>
                   </div>
                 </div>
               ))
@@ -307,7 +508,7 @@ const Dashboard = () => {
       <MessageModal
         isOpen={isModalOpen}
         onClose={handleModalClose}
-        item={selectedItem || {}} 
+        item={selectedItem || {}}
       />
     </>
   );

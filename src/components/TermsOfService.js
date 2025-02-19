@@ -1,6 +1,6 @@
 import React from "react";
-import Navbar from "./Navbar"; 
-import "../styles/Policy.css"; 
+import Navbar from "./Navbar";
+import "../styles/Policy.css";
 
 const TermsOfService = () => {
   return (
@@ -9,7 +9,8 @@ const TermsOfService = () => {
       <div className="info-container">
         <h1 id="header">Terms of Service</h1>
         <p className="info-text">
-          By using <strong>LensHub</strong>, you agree to the following terms and conditions.
+          By using <strong>LensHub</strong>, you agree to the following terms
+          and conditions.
         </p>
 
         <h2>1. Introduction</h2>

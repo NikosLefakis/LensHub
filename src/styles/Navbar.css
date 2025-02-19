@@ -1,4 +1,4 @@
-/* Navbar */
+
 .navbar {
   position: fixed;
   background-color: black;
@@ -15,7 +15,6 @@
   z-index: 1000;
 }
 
-/* Navbar Container */
 .navbar-container {
   display: flex;
   align-items: center;
@@ -23,7 +22,7 @@
   width: 100%;
 }
 
-/* Menu Icon */
+
 .menu-icon {
   font-size: 25px;
   margin-right: 15px;
@@ -33,6 +32,7 @@
   border: none;
   color: white;
   transition: transform 0.3s ease;
+  margin-top: 5px;
 }
 
 .menu-icon:hover {
@@ -42,7 +42,7 @@
   color: white;
 }
 
-/* Logo */
+
 .navbar-logo {
   font-family: "Roboto", sans-serif;
   margin: auto;
@@ -52,10 +52,10 @@
   color: white;
   letter-spacing: 2px;
   text-transform: uppercase;
-  left: -20px;
+  left: -15px;
 }
 
-/* Search Bar */
+
 .navbar-search {
   display: flex;
   align-items: center;
@@ -106,7 +106,7 @@
   background-color: #154aa3;
 }
 
-/* Right Side */
+
 .navbar-right {
   display: flex;
   align-items: center;
@@ -142,7 +142,7 @@
   gap: 20px;
 }
 
-/* Icons */
+
 .icon {
   font-size: 38px;
   color: white;
@@ -158,7 +158,7 @@
   transform: scale(1.2);
 }
 
-/* Off-canvas menu */
+
 .offcanvas-menu {
   position: fixed;
   top: 0;
@@ -197,7 +197,7 @@
   color: #003d80;
 }
 
-/* Overlay */
+
 .overlay {
   position: fixed;
   top: 0;
@@ -208,7 +208,7 @@
   z-index: 999;
 }
 
-/* Profile Dropdown */
+
 .profile-dropdown {
   position: relative;
 }
@@ -242,7 +242,7 @@
   background-color: #444;
 }
 
-/* Cart Dropdown */
+
 .cart-dropdown {
   position: relative;
 }
@@ -261,7 +261,7 @@
   z-index: 10;
 }
 
-/* Modal for Login */
+
 .modal {
   position: fixed;
   z-index: 2000;
@@ -272,8 +272,8 @@
   background-color: rgba(0, 0, 0, 0.5);
   display: flex;
   justify-content: center;
-  backdrop-filter: none; /* Εξασφαλίζουμε ότι δεν υπάρχει blur */
-  filter: none; /* Αφαιρεί το blur εάν υπάρχει */
+  backdrop-filter: none; 
+  filter: none;
   align-items: center;
 }
 
@@ -288,7 +288,7 @@
   position: relative;
 }
 
-/* Close Button */
+
 .modal-content .close {
   position: absolute;
   top: 10px;
@@ -315,7 +315,7 @@
   transform: scale(1.2);
 }
 
-/* Dropdown Menu */
+
 .messages-dropdown {
   position: relative;
 }
@@ -435,86 +435,16 @@
   transform: scale(1.1);
 }
 
-/* Cart */
+
 .cart-dropdown {
   position: relative;
   display: inline-block;
 }
 
-.cart-menu {
-  position: absolute;
-  right: 0;
-  top: 40px;
-  width: 300px;
-  background: white;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-  border-radius: 10px;
-  padding: 15px;
-  z-index: 100;
-}
-
-.cart-menu h3 {
-  margin: 0;
-  padding-bottom: 10px;
-  border-bottom: 1px solid #ddd;
-  font-size: 18px;
-  text-align: center;
-  color: #333;
-}
-
-.cart-menu ul {
-  list-style: none;
-  padding: 0;
-  margin: 10px 0;
-  max-height: 200px;
-  overflow-y: auto;
-}
-
-.cart-menu li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 10px;
-  border-bottom: 1px solid #f0f0f0;
-  transition: background 0.2s ease-in-out;
-}
-
-.cart-menu li:hover {
-  background: #f8f8f8;
-}
-
-.cart-menu span {
-  font-size: 14px;
-  font-weight: bold;
-  color: #333;
-}
-
-.cart-menu button {
-  background: #ff4444;
-  color: white;
-  border: none;
-  padding: 5px 10px;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 12px;
-  transition: background 0.3s ease-in-out;
-}
-
-.cart-menu button:hover {
-  background: #cc0000;
-}
-
-.cart-menu p {
-  text-align: center;
-  color: #777;
-  font-size: 14px;
-}
-
-/*  gia to search twn messages*/
 
 .message-filters {
   display: flex;
-  gap: 10px; /* Απόσταση μεταξύ των στοιχείων */
+  gap: 10px; 
   align-items: center;
   margin-bottom: 15px;
 }

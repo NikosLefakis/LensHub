@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import Navbar from "./Navbar"; // Import του Navbar
+import Navbar from "./Navbar";
 import "../styles/Contact.css";
 
 const Contact = () => {
@@ -9,7 +9,7 @@ const Contact = () => {
     message: "",
   });
   const [message, setMessage] = useState("");
-  const [messageType, setMessageType] = useState(""); // "success" ή "error"
+  const [messageType, setMessageType] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -48,7 +48,6 @@ const Contact = () => {
       console.error(error);
     }
 
-    // Εξαφανίζει το μήνυμα μετά από 2 δευτερόλεπτα
     setTimeout(() => {
       setMessage("");
       setMessageType("");
@@ -57,12 +56,8 @@ const Contact = () => {
 
   return (
     <>
-      {/* Προσθήκη Navbar */}
-
-      {/* Περιεχόμενο της σελίδας */}
       <div className="contact-container">
         <Navbar />
-       
 
         <form onSubmit={handleSubmit}>
           <h1 id="headerr">Contact Us</h1>
@@ -90,7 +85,7 @@ const Contact = () => {
             required
           ></textarea>
           <button type="submit">Send Message</button>
-          {/* Εμφάνιση μηνύματος */}
+
           {message && (
             <p
               className={`response-message ${

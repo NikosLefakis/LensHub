@@ -2,28 +2,25 @@ import React, { useState, useEffect } from "react";
 import "../styles/Chat.css";
 
 const Chat = ({ selectedMessage, onClose }) => {
-  const [messages, setMessages] = useState([]); // Όλα τα μηνύματα
-  const [newMessage, setNewMessage] = useState(""); // Το μήνυμα που πληκτρολογείται
+  const [messages, setMessages] = useState([]);
+  const [newMessage, setNewMessage] = useState("");
 
-  // Key για αποθήκευση μηνυμάτων στο localStorage
   const chatKey = `chat-${selectedMessage?.MessageID || "default"}`;
 
   useEffect(() => {
     if (!selectedMessage) return;
 
-    // Φόρτωσε αποθηκευμένα μηνύματα από το localStorage
     const savedMessages = localStorage.getItem(chatKey);
 
     if (savedMessages) {
       const parsedMessages = JSON.parse(savedMessages);
 
-      // Έλεγχος αν το πρώτο μήνυμα υπάρχει ήδη
+      // elegxei to prwto message
       const initialMessageExists = parsedMessages.some(
         (msg) => msg.id === selectedMessage.MessageID
       );
 
       if (!initialMessageExists) {
-        // Αν το πρώτο μήνυμα δεν υπάρχει, το προσθέτουμε
         const initialMessage = {
           id: selectedMessage.MessageID,
           sender: selectedMessage.SenderName,
@@ -36,7 +33,6 @@ const Chat = ({ selectedMessage, onClose }) => {
         setMessages(parsedMessages);
       }
     } else {
-      // Αν δεν υπάρχουν αποθηκευμένα μηνύματα, προσθήκη του πρώτου μηνύματος
       setMessages([
         {
           id: selectedMessage.MessageID,
@@ -50,7 +46,6 @@ const Chat = ({ selectedMessage, onClose }) => {
   }, [selectedMessage, chatKey]);
 
   useEffect(() => {
-    // Αποθήκευση μηνυμάτων στο localStorage όταν αλλάζουν
     if (messages.length > 0) {
       localStorage.setItem(chatKey, JSON.stringify(messages));
     }
@@ -67,7 +62,7 @@ const Chat = ({ selectedMessage, onClose }) => {
       isUser: true,
     };
 
-    setMessages((prev) => [...prev, newMsg]); // Προσθήκη νέου μηνύματος
+    setMessages((prev) => [...prev, newMsg]);
     setNewMessage("");
   };
 

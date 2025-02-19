@@ -28,17 +28,17 @@
   color: white;
   font-size: 16px;
   cursor: pointer;
-  padding: 5px; /* Προαιρετικό padding */
+  padding: 5px;
 }
 
 .close-chat-button:hover {
-  background: none; /* Αφαίρεση του γαλάζιου φόντου */
-  color: white; /* Εξασφάλισε ότι το χρώμα του κειμένου παραμένει */
+  background: none;
+  color: white;
 }
 
 .close-chat-button:focus {
-  outline: none; /* Αφαίρεση του default outline */
-  box-shadow: none; /* Αφαίρεση shadow στο hover */
+  outline: none;
+  box-shadow: none;
 }
 
 .chat-messages {
