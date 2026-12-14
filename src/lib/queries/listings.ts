@@ -83,7 +83,9 @@ export async function getListing(id: string) {
       serialNumber: equipment.serialNumber,
       categoryName: cat.name,
       categorySlug: cat.slug,
-      sellerName: user.name,
+      sellerName: sql<string>`coalesce(nullif(${user.nickname}, ''), ${user.name})`,
+      sellerAvatarKey: user.avatarKey,
+      sellerCity: user.city,
     })
     .from(listing)
     .innerJoin(equipment, eq(listing.equipmentId, equipment.id))

@@ -1,8 +1,9 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ChevronRight, MapPin, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import { Suspense } from "react";
+import { Avatar } from "@/components/avatar";
 import { MessageForm } from "@/components/message-form";
 import { buttonVariants } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
@@ -14,6 +15,7 @@ import { PhotoGallery } from "@/components/photo-gallery";
 import { artKindFor, ProductArt } from "@/components/product-art";
 import { intlLocale, isLocale, type Locale } from "@/lib/i18n/config";
 import { getMessages, type Messages } from "@/lib/i18n/messages";
+import { cn } from "@/lib/utils";
 import { getListing } from "@/lib/queries/listings";
 
 export default function ListingPage({ params }: PageProps<"/[locale]/listing/[id]">) {
@@ -50,71 +52,96 @@ async function Detail({ id, locale, t }: { id: string; locale: Locale; t: Messag
   if (!item) notFound();
   const dateFormat = new Intl.DateTimeFormat(intlLocale[locale], { dateStyle: "medium" });
 
+  const price = formatPrice(item, locale, t);
+  // Rental prices read "25 € /day": show the amount large and the unit quiet.
+  const cut = item.type === "rent" ? price.lastIndexOf(" ") : -1;
+  const [amount, unit] = cut > 0 ? [price.slice(0, cut), price.slice(cut + 1)] : [price, ""];
+  const serialLast = maskSerial(item.serialNumber);
+
   return (
-    <div className="mt-4 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
-      {item.images.length > 0 ? (
-        <PhotoGallery keys={item.images.map((i) => i.storageKey)} alt={stripDemoPrefix(item.name)} />
-      ) : (
-        <div className="grid place-items-center rounded-[2rem] bg-tint-sky p-8 sm:p-12">
-          <ProductArt kind={artKindFor(item.categorySlug, item.name)} className="w-full max-w-md" />
-        </div>
-      )}
+    <div className="mt-4 grid gap-6 lg:grid-cols-[1.25fr_1fr] lg:items-start">
+      <div className="lg:sticky lg:top-24">
+        {item.images.length > 0 ? (
+          <PhotoGallery keys={item.images.map((i) => i.storageKey)} alt={stripDemoPrefix(item.name)} />
+        ) : (
+          <div className="grid aspect-[4/3] place-items-center rounded-[2rem] bg-tint-sky p-8">
+            <ProductArt kind={artKindFor(item.categorySlug, item.name)} className="w-full max-w-sm" />
+          </div>
+        )}
+      </div>
 
       <div className="flex flex-col gap-5">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wide opacity-70">
-            {t[item.type]} · {item.categoryName}
-          </p>
-          <h1 className="mt-1 font-display text-4xl font-extrabold leading-[1.1] tracking-[-0.04em] sm:text-5xl">
-            {stripDemoPrefix(item.name)}
-          </h1>
-          <p className="mt-4 inline-block rounded-full bg-ink px-5 py-2.5 text-2xl font-extrabold text-paper">
-            {formatPrice(item, locale, t)}
+        <div className="anim-rise">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-ink px-3 py-1 text-xs font-extrabold text-paper">{t[item.type]}</span>
+            <span className="rounded-full bg-sunken px-3 py-1 text-xs font-bold">{item.categoryName}</span>
+            <span className="text-xs opacity-60">{t.listingPosted} {dateFormat.format(item.createdAt)}</span>
+          </div>
+          <h1 className="mt-3 font-display text-3xl font-extrabold leading-[1.1] tracking-[-0.04em] sm:text-4xl">{stripDemoPrefix(item.name)}</h1>
+          <p className="mt-3 flex items-baseline gap-2">
+            <span className="text-4xl font-extrabold tabular-nums tracking-tight">{amount}</span>
+            {unit && <span className="text-lg font-bold opacity-60">{unit}</span>}
           </p>
         </div>
+
+        <Link
+          href={`/${locale}/u/${item.sellerId}`}
+          className="anim-rise flex items-center gap-3 rounded-[1.5rem] bg-surface p-4 shadow-[0_0_0_1px_var(--color-line)] transition-shadow hover:shadow-[0_8px_24px_-12px_rgba(35,31,32,0.3),0_0_0_1px_var(--color-line)]"
+          style={{ "--i": 1 } as React.CSSProperties}
+        >
+          <Avatar name={item.sellerName} avatarKey={item.sellerAvatarKey} size="md" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-xs font-bold uppercase tracking-wide opacity-60">{t.seller}</span>
+            <span className="block truncate text-lg font-extrabold">{item.sellerName}</span>
+            {item.sellerCity && <span className="flex items-center gap-1 text-sm opacity-70"><MapPin className="size-3.5" aria-hidden />{item.sellerCity}</span>}
+          </span>
+          <ChevronRight className="size-5 opacity-50" aria-hidden />
+        </Link>
+
+        <Suspense fallback={<div className="h-28 animate-pulse rounded-[1.75rem] bg-sunken" aria-hidden />}>
+          <ContactSeller listingId={item.id} sellerId={item.sellerId} locale={locale} t={t} />
+        </Suspense>
 
         {item.description && (
           <section>
-            <h2 className="text-sm font-bold uppercase tracking-wide opacity-70">{t.descriptionLabel}</h2>
-            <p className="mt-1.5 whitespace-pre-line text-lg">{item.description}</p>
+            <h2 className="text-sm font-bold uppercase tracking-wide opacity-60">{t.descriptionLabel}</h2>
+            <p className="mt-1.5 whitespace-pre-line text-[1.05rem] leading-relaxed">{item.description}</p>
           </section>
         )}
 
-        <dl className="divide-y divide-ink/10 rounded-[1.75rem] bg-tint-sun px-5 py-2">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
-            <dt className="text-xs font-bold uppercase tracking-wide opacity-70">{t.serialNumber}</dt>
-            <dd className="font-mono text-lg font-bold tabular-nums">{maskSerial(item.serialNumber)}</dd>
-            <dd className="basis-full text-xs opacity-70">{t.serialNote}</dd>
+        <section className="rounded-[1.5rem] bg-tint-sun p-5">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="mt-0.5 size-6 shrink-0" aria-hidden />
+            <div className="min-w-0 flex-1">
+              <h2 className="font-extrabold">{t.listingTrust}</h2>
+              <p className="mt-1 text-sm opacity-80">{t.listingTrustText}</p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-paper/70 px-4 py-2.5">
+                <span>
+                  <span className="block text-xs font-bold uppercase tracking-wide opacity-60">{t.serialNumber}</span>
+                  <span className="font-mono text-lg font-bold tabular-nums">{serialLast}</span>
+                </span>
+                <Link href={`/${locale}/stolen`} className="text-sm font-bold underline underline-offset-4 hover:no-underline">{t.listingCheckSerial}</Link>
+              </div>
+            </div>
           </div>
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
-            <dt className="text-xs font-bold uppercase tracking-wide opacity-70">{t.seller}</dt>
-            <dd className="text-lg font-bold">
-              <Link href={`/${locale}/u/${item.sellerId}`} className="underline underline-offset-4 hover:no-underline">{item.sellerName}</Link>
-            </dd>
-          </div>
-        </dl>
+        </section>
 
-        <section className="rounded-[1.75rem] bg-tint-mint p-5">
-          <h2 className="text-sm font-bold uppercase tracking-wide opacity-70">{t.historyTitle}</h2>
+        <section className="rounded-[1.5rem] bg-tint-mint p-5">
+          <h2 className="font-extrabold">{t.historyTitle}</h2>
           {item.history.length === 0 ? (
-            <p className="mt-2">{t.historyEmpty}</p>
+            <p className="mt-2 text-sm opacity-80">{t.historyEmpty}</p>
           ) : (
-            <ol className="mt-3 space-y-2">
+            <ol className="mt-4 space-y-4 border-l-2 border-ink/20 pl-5">
               {item.history.map((h) => (
-                <li key={h.id} className="flex flex-wrap items-baseline justify-between gap-x-4 rounded-2xl bg-paper/70 px-4 py-2.5">
-                  <span className="font-bold">{t.actions[h.action]} · {h.recipient}</span>
-                  <time className="text-sm tabular-nums opacity-70" dateTime={h.actionDate}>
-                    {dateFormat.format(new Date(h.actionDate))}
-                  </time>
+                <li key={h.id} className="relative">
+                  <span className="absolute -left-[1.62rem] top-1.5 size-3 rounded-full bg-ink ring-4 ring-tint-mint" aria-hidden />
+                  <p className="font-bold">{t.actions[h.action]} · {h.recipient}</p>
+                  <time className="text-sm tabular-nums opacity-70" dateTime={h.actionDate}>{dateFormat.format(new Date(h.actionDate))}</time>
                 </li>
               ))}
             </ol>
           )}
         </section>
-
-        <Suspense fallback={<div className="h-40 animate-pulse rounded-[1.75rem] bg-sunken" aria-hidden />}>
-          <ContactSeller listingId={item.id} sellerId={item.sellerId} locale={locale} t={t} />
-        </Suspense>
       </div>
     </div>
   );
@@ -122,7 +149,7 @@ async function Detail({ id, locale, t }: { id: string; locale: Locale; t: Messag
 
 async function ContactSeller({ listingId, sellerId, locale, t }: { listingId: string; sellerId: string; locale: Locale; t: Messages }) {
   const session = await auth.api.getSession({ headers: await headers() });
-  const box = "rounded-[1.75rem] bg-tint-sky p-5";
+  const box = "rounded-[1.5rem] bg-tint-sky p-5";
   if (!session) {
     return (
       <div className={box}>
@@ -137,13 +164,13 @@ async function ContactSeller({ listingId, sellerId, locale, t }: { listingId: st
   if (existing) {
     return (
       <div className={box}>
-        <Link href={`/${locale}/messages/${existing}`} className={buttonVariants()}>{t.contactOpen}</Link>
+        <Link href={`/${locale}/messages/${existing}`} className={cn(buttonVariants(), "w-full")}>{t.contactOpen}</Link>
       </div>
     );
   }
   return (
     <section className={box}>
-      <h2 className="mb-3 font-bold">{t.contactTitle}</h2>
+      <h2 className="mb-3 text-lg font-extrabold">{t.listingMessageSeller}</h2>
       <MessageForm
         action={startConversation}
         locale={locale}
