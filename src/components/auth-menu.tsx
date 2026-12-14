@@ -30,7 +30,7 @@ export function AuthMenu({ locale, labels }: Props) {
   return (
     <div className="flex items-center gap-1.5">
       <Link href={`/${locale}/login`} className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>{labels.login}</Link>
-      <Link href={`/${locale}/register`} className={cn(buttonVariants({ variant: "dark", size: "sm" }), "hidden sm:inline-flex")}>{labels.register}</Link>
+      <Link href={`/${locale}/register`} className={cn(buttonVariants({ variant: "dark", size: "sm" }), "hidden xl:inline-flex")}>{labels.register}</Link>
     </div>
   );
 }

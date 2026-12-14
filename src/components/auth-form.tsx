@@ -11,7 +11,7 @@ type Labels = Pick<Messages, "name" | "email" | "password" | "passwordHint" | "l
 type Props = { mode: "login" | "register"; locale: string; t: Labels };
 
 const inputClass =
-  "h-12 w-full rounded-control border border-line bg-surface px-3.5 text-base outline-none transition-shadow focus:border-ink focus:ring-2 focus:ring-accent/70";
+  "h-12 w-full rounded-2xl border-2 border-ink/20 bg-surface px-4 text-base outline-none transition-colors focus:border-ink";
 
 export function AuthForm({ mode, locale, t }: Props) {
   const router = useRouter();
@@ -41,16 +41,16 @@ export function AuthForm({ mode, locale, t }: Props) {
   return (
     <form onSubmit={onSubmit} className="mt-8 space-y-4" noValidate={false}>
       {isRegister && (
-        <label className="block text-sm font-medium">
+        <label className="block text-sm font-bold">
           {t.name}
           <input name="name" required autoComplete="name" maxLength={100} className={`${inputClass} mt-1.5`} />
         </label>
       )}
-      <label className="block text-sm font-medium">
+      <label className="block text-sm font-bold">
         {t.email}
         <input name="email" type="email" required autoComplete="email" className={`${inputClass} mt-1.5`} />
       </label>
-      <label className="block text-sm font-medium">
+      <label className="block text-sm font-bold">
         {t.password}
         <input
           name="password"
@@ -67,9 +67,9 @@ export function AuthForm({ mode, locale, t }: Props) {
       <Button type="submit" className="w-full" disabled={pending}>
         {pending ? "…" : isRegister ? t.register : t.login}
       </Button>
-      <p className="text-center text-sm text-muted">
+      <p className="text-center text-sm">
         {isRegister ? t.haveAccount : t.noAccount}{" "}
-        <Link href={`/${locale}/${isRegister ? "login" : "register"}`} className="font-medium text-ink underline underline-offset-4">
+        <Link href={`/${locale}/${isRegister ? "login" : "register"}`} className="font-bold underline underline-offset-4">
           {isRegister ? t.login : t.register}
         </Link>
       </p>
