@@ -69,7 +69,7 @@ function Thread({ locale, id, thread }: { locale: Locale; id: string; thread: No
 
       <ThreadBody
         locale={locale}
-        messages={thread.messages.map((m) => ({ id: m.id, body: m.body, createdAt: m.createdAt.toISOString(), mine: m.mine, seen: m.readAt !== null }))}
+        messages={thread.messages.map((m) => ({ id: m.id, body: m.body, createdAt: m.createdAt.toISOString(), mine: m.mine, seen: m.readAt !== null, attachments: m.attachments }))}
         labels={{ today: t.chatToday, yesterday: t.chatYesterday, seen: t.chatSeen }}
       />
 
@@ -78,7 +78,7 @@ function Thread({ locale, id, thread }: { locale: Locale; id: string; thread: No
         locale={locale}
         conversationId={id}
         maxLength={MAX_MESSAGE_LENGTH}
-        labels={{ placeholder: t.chatWrite, send: t.chatSendLabel, invalid: t.messageInvalid, rate: t.tooMany }}
+        labels={{ placeholder: t.chatWrite, send: t.chatSendLabel, invalid: t.messageInvalid, rate: t.tooMany, attach: t.chatAttach, remove: t.chatRemoveFile, fileError: t.chatFileError }}
       />
       <AutoRefresh />
     </>

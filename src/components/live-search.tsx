@@ -47,7 +47,7 @@ export function LiveSearch({ locale, initialQuery, type, category, labels }: Pro
     <form
       action={`/${locale}`}
       role="search"
-      className="mt-7 flex max-w-xl gap-1.5 rounded-full bg-surface p-1.5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink"
+      className="mt-4 flex max-w-xl gap-1.5 rounded-full bg-surface p-1.5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink"
       onSubmit={(e) => {
         e.preventDefault();
         lastPushed.current = query.trim();

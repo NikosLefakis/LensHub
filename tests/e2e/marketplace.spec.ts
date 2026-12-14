@@ -158,3 +158,38 @@ test("profile: edit details, avatar, public page keeps private data hidden, pass
 
   await user.context.close();
 });
+
+test("chat attachments: photo and document reach the other person, outsiders cannot download", async ({ browser }) => {
+  const seller = await registerUser(browser, "Asender");
+  const buyer = await registerUser(browser, "Abuyer");
+  const outsider = await registerUser(browser, "Aoutsider");
+  const listingUrl = await publishListing(seller.page, "E2E attachment item", `E2E-A-${uniqueId()}`, "50");
+
+  await buyer.page.goto(listingUrl);
+  await buyer.page.getByPlaceholder(/Write your question/).fill("Sending you details");
+  await buyer.page.getByRole("button", { name: "Send" }).click();
+  await buyer.page.waitForURL(/\/en\/messages\/[0-9a-f-]{36}$/);
+
+  await buyer.page.locator('input[name="files"]').setInputFiles([
+    { name: "receipt.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 test") },
+    { name: "photo.jpg", mimeType: "image/jpeg", buffer: await testPhoto("#e63946") },
+  ]);
+  await buyer.page.getByRole("button", { name: "Send" }).click();
+  await expect(buyer.page.getByRole("link", { name: /receipt\.pdf/ })).toBeVisible();
+  await expect(buyer.page.locator('img[alt="photo.jpg"]')).toBeVisible();
+
+  await seller.page.goto("/en/messages");
+  await seller.page.getByRole("link", { name: /Abuyer/ }).click();
+  const download = seller.page.getByRole("link", { name: /receipt\.pdf/ });
+  await expect(download).toBeVisible();
+  const href = (await download.getAttribute("href"))!;
+  expect((await seller.page.request.get(href)).status()).toBe(200);
+  expect((await outsider.page.request.get(href)).status()).toBe(404);
+
+  // A disallowed file type is refused and nothing is sent.
+  await buyer.page.locator('input[name="files"]').setInputFiles({ name: "run.exe", mimeType: "application/octet-stream", buffer: Buffer.from("MZ") });
+  await buyer.page.getByRole("button", { name: "Send" }).click();
+  await expect(buyer.page.getByText("That file was not accepted.")).toBeVisible();
+
+  await Promise.all([seller, buyer, outsider].map((u) => u.context.close()));
+});

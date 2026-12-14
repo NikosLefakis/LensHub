@@ -25,25 +25,25 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
           slideLabel={t.heroSlideLabel}
           slides={[
             <HeroSlide key="search" tone="bg-accent">
-              <h1 className="font-display text-[clamp(1.75rem,3.6vw,2.9rem)] font-extrabold leading-[1.1] tracking-[-0.04em]">
+              <h1 className="font-display text-[clamp(1.4rem,2.5vw,2.1rem)] font-extrabold leading-[1.1] tracking-[-0.04em]">
                 {t.heroParts[0]}
                 <span className="rounded-[0.14em] bg-ink px-[0.12em] text-accent">{t.heroParts[1]}</span>
                 {t.heroParts[2]}
               </h1>
-              <p className="mt-3 max-w-[44ch] font-medium">{t.heroLead}</p>
-              <Suspense fallback={<div className="mt-5 h-14" />}>
+              <p className="mt-2 max-w-[60ch] text-[0.95rem] font-medium">{t.heroLead}</p>
+              <Suspense fallback={<div className="mt-4 h-12" />}>
                 <SearchBar locale={locale} t={t} searchParams={searchParams as SearchParams} />
               </Suspense>
             </HeroSlide>,
             <HeroSlide key="serial" tone="bg-tint-mint">
-              <h2 className="font-display text-[clamp(1.75rem,3.6vw,2.9rem)] font-extrabold leading-[1.1] tracking-[-0.04em]">{t.heroSerialTitle}</h2>
-              <p className="mt-3 max-w-[44ch] font-medium">{t.heroSerialText}</p>
-              <Link href={`/${locale}/stolen`} className={cn(buttonVariants(), "mt-5")}>{t.heroSerialCta}</Link>
+              <h2 className="font-display text-[clamp(1.4rem,2.5vw,2.1rem)] font-extrabold leading-[1.1] tracking-[-0.04em]">{t.heroSerialTitle}</h2>
+              <p className="mt-2 max-w-[60ch] text-[0.95rem] font-medium">{t.heroSerialText}</p>
+              <Link href={`/${locale}/stolen`} className={cn(buttonVariants(), "mt-4")}>{t.heroSerialCta}</Link>
             </HeroSlide>,
             <HeroSlide key="sell" tone="bg-tint-sky">
-              <h2 className="font-display text-[clamp(1.75rem,3.6vw,2.9rem)] font-extrabold leading-[1.1] tracking-[-0.04em]">{t.heroSellTitle}</h2>
-              <p className="mt-3 max-w-[44ch] font-medium">{t.heroSellText}</p>
-              <Link href={`/${locale}/sell`} className={cn(buttonVariants(), "mt-5")}>{t.heroSellCta}</Link>
+              <h2 className="font-display text-[clamp(1.4rem,2.5vw,2.1rem)] font-extrabold leading-[1.1] tracking-[-0.04em]">{t.heroSellTitle}</h2>
+              <p className="mt-2 max-w-[60ch] text-[0.95rem] font-medium">{t.heroSellText}</p>
+              <Link href={`/${locale}/sell`} className={cn(buttonVariants(), "mt-4")}>{t.heroSellCta}</Link>
             </HeroSlide>,
           ]}
         />
@@ -59,9 +59,9 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
 
 function HeroSlide({ tone, children }: { tone: string; children: React.ReactNode }) {
   return (
-    <div className={cn("grid min-h-[17rem] items-center gap-6 p-6 text-on-accent sm:p-9 lg:grid-cols-[1.4fr_1fr]", tone)}>
+    <div className={cn("grid min-h-[11rem] items-center gap-6 px-6 py-5 text-on-accent sm:px-9 sm:py-6 lg:grid-cols-[1.8fr_1fr]", tone)}>
       <div className="anim-rise">{children}</div>
-      <Image src="/brand/mark-color.svg" alt="" width={160} height={160} className="ml-auto hidden w-full max-w-[9rem] -rotate-6 lg:block" />
+      <Image src="/brand/mark-color.svg" alt="" width={96} height={96} className="ml-auto hidden w-full max-w-[6rem] -rotate-6 lg:block" />
     </div>
   );
 }
@@ -128,7 +128,7 @@ async function Listings({ locale, t, searchParams }: { locale: Locale; t: Messag
           <h2 className="text-lg font-semibold">{filtered ? t.noResultsTitle : t.emptyTitle}</h2>
           <p className="mx-auto mt-1 max-w-sm text-muted">{filtered ? t.noResultsText : t.emptyText}</p>
           {filtered && (
-            <Link href={`/${locale}`} className={cn(buttonVariants({ variant: "outline" }), "mt-5")}>{t.clearFilters}</Link>
+            <Link href={`/${locale}`} className={cn(buttonVariants({ variant: "outline" }), "mt-4")}>{t.clearFilters}</Link>
           )}
         </div>
       ) : (

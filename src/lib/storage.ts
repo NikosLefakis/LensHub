@@ -43,3 +43,11 @@ export async function getImage(key: string) {
   const result = await client.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
   return result.Body ? { body: result.Body.transformToWebStream(), length: result.ContentLength } : null;
 }
+
+// Non-image attachments. Always served as a download, never rendered by the browser.
+export async function putFile(key: string, body: Buffer) {
+  await ensureBucket();
+  await client.send(new PutObjectCommand({ Bucket: bucket, Key: key, Body: body, ContentType: "application/octet-stream" }));
+}
+
+export const getFile = getImage;

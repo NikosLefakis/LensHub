@@ -42,7 +42,7 @@ async function Conversations({ locale }: { locale: Locale }) {
     name: c.otherName,
     avatarKey: c.otherAvatarKey,
     listingName: c.listingName.startsWith("DEMO ") ? c.listingName.slice(5) : c.listingName,
-    preview: c.lastBody ?? "",
+    preview: c.lastBody || (c.lastAttachment === "image" ? `📷 ${t.chatPhoto}` : c.lastAttachment ? `📎 ${t.chatFile}` : ""),
     lastAt: c.lastAt ? new Date(c.lastAt).toISOString() : null,
     lastMine: c.lastMine,
     unread: c.unread,

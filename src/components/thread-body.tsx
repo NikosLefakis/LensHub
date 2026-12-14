@@ -1,9 +1,13 @@
 "use client";
+import { FileText } from "lucide-react";
 import { Fragment, useEffect, useLayoutEffect, useRef } from "react";
+import { formatBytes } from "@/lib/attachments";
+import { imageUrl } from "@/lib/storage-url";
 import { dayKey, formatClock, formatDayLabel } from "@/lib/chat-time";
 import { cn } from "@/lib/utils";
 
-export type ThreadMessage = { id: string; body: string; createdAt: string; mine: boolean; seen: boolean };
+export type ThreadAttachment = { id: string; kind: "image" | "file"; storageKey: string; fileName: string; sizeBytes: number };
+export type ThreadMessage = { id: string; body: string; createdAt: string; mine: boolean; seen: boolean; attachments: ThreadAttachment[] };
 
 type Props = { locale: string; messages: ThreadMessage[]; labels: { today: string; yesterday: string; seen: string } };
 
@@ -59,6 +63,31 @@ export function ThreadBody({ locale, messages, labels }: Props) {
                 </li>
               )}
               <li className={cn("anim-pop flex flex-col", m.mine ? "items-end origin-bottom-right" : "items-start origin-bottom-left", startsGroup ? "mt-3 first:mt-0" : "mt-0.5")}>
+                {m.attachments.filter((a) => a.kind === "image").length > 0 && (
+                  <div className={cn("mb-0.5 flex max-w-[82%] flex-wrap gap-1", m.mine && "justify-end")}>
+                    {m.attachments.filter((a) => a.kind === "image").map((a) => (
+                      <a key={a.id} href={imageUrl(a.storageKey)} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={imageUrl(a.storageKey, "thumb")} alt={a.fileName} loading="lazy" className="size-40 object-cover transition-transform duration-300 hover:scale-105 sm:size-48" />
+                      </a>
+                    ))}
+                  </div>
+                )}
+                {m.attachments.filter((a) => a.kind === "file").map((a) => (
+                  <a
+                    key={a.id}
+                    href={`/api/attachments/${a.id}`}
+                    download
+                    className={cn("mb-0.5 flex max-w-[82%] items-center gap-3 rounded-2xl px-3.5 py-2.5 transition-opacity hover:opacity-85", m.mine ? "bg-ink text-paper" : "bg-tint-sky")}
+                  >
+                    <FileText className="size-6 shrink-0" aria-hidden />
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-bold">{a.fileName}</span>
+                      <span className="block text-xs opacity-70">{formatBytes(a.sizeBytes)}</span>
+                    </span>
+                  </a>
+                ))}
+                {m.body && (
                 <p
                   className={cn(
                     "max-w-[82%] whitespace-pre-line break-words px-4 py-2 text-[0.95rem] leading-snug",
@@ -72,6 +101,7 @@ export function ThreadBody({ locale, messages, labels }: Props) {
                 >
                   {m.body}
                 </p>
+                )}
                 {(endsGroup || i === lastMineIndex) && (
                   <span suppressHydrationWarning className="mt-1 flex gap-2 px-2 text-xs tabular-nums opacity-60">
                     <time dateTime={m.createdAt}>{formatClock(date, locale)}</time>

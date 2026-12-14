@@ -1,9 +1,9 @@
-import { and, asc, desc, eq, isNull, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db, schema } from "@/db";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const { conversation, message, listing, equipment, user } = schema;
+const { conversation, message, messageAttachment, listing, equipment, user } = schema;
 
 export const MAX_MESSAGE_LENGTH = 2000;
 
@@ -35,8 +35,23 @@ export async function getExistingConversationId(listingId: string, buyerId: stri
   return row?.id ?? null;
 }
 
-export async function addMessage(conversationId: string, senderId: string, body: string) {
-  await db.insert(message).values({ conversationId, senderId, body });
+export type NewAttachment = { kind: "image" | "file"; storageKey: string; fileName: string; sizeBytes: number };
+
+export async function addMessage(conversationId: string, senderId: string, body: string, attachments: NewAttachment[] = []) {
+  const [row] = await db.insert(message).values({ conversationId, senderId, body }).returning({ id: message.id });
+  if (attachments.length) await db.insert(messageAttachment).values(attachments.map((a) => ({ ...a, messageId: row.id })));
+}
+
+// For the download route: the attachment only if this user is in the conversation it belongs to.
+export async function getAttachmentForUser(attachmentId: string, userId: string) {
+  if (!uuidPattern.test(attachmentId)) return null;
+  const [row] = await db
+    .select({ storageKey: messageAttachment.storageKey, fileName: messageAttachment.fileName, kind: messageAttachment.kind })
+    .from(messageAttachment)
+    .innerJoin(message, eq(messageAttachment.messageId, message.id))
+    .innerJoin(conversation, eq(message.conversationId, conversation.id))
+    .where(and(eq(messageAttachment.id, attachmentId), or(eq(conversation.buyerId, userId), eq(conversation.sellerId, userId))));
+  return row ?? null;
 }
 
 export async function isParticipant(conversationId: string, userId: string) {
@@ -58,6 +73,7 @@ export async function getInbox(userId: string) {
       otherAvatarKey: other.avatarKey,
       lastMine: sql<boolean>`coalesce((select m.sender_id = ${userId} from message m where m.conversation_id = ${conversation.id} order by m.created_at desc limit 1), false)`,
       lastBody: sql<string | null>`(select body from message m where m.conversation_id = ${conversation.id} order by m.created_at desc limit 1)`,
+      lastAttachment: sql<"image" | "file" | null>`(select a.kind from message m join message_attachment a on a.message_id = m.id where m.conversation_id = ${conversation.id} order by m.created_at desc, a.kind limit 1)`,
       lastAt: sql<Date | null>`(select max(created_at) from message m where m.conversation_id = ${conversation.id})`,
       unread: sql<number>`(select count(*)::int from message m where m.conversation_id = ${conversation.id} and m.sender_id <> ${userId} and m.read_at is null)`,
     })
@@ -91,12 +107,19 @@ export async function getThread(conversationId: string, userId: string) {
     .from(message)
     .where(eq(message.conversationId, conversationId))
     .orderBy(asc(message.createdAt));
+  const files = messages.length
+    ? await db
+        .select({ id: messageAttachment.id, messageId: messageAttachment.messageId, kind: messageAttachment.kind, storageKey: messageAttachment.storageKey, fileName: messageAttachment.fileName, sizeBytes: messageAttachment.sizeBytes })
+        .from(messageAttachment)
+        .where(inArray(messageAttachment.messageId, messages.map((m) => m.id)))
+    : [];
+  const withFiles = messages.map((m) => ({ ...m, attachments: files.filter((f) => f.messageId === m.id) }));
   // Opening the thread counts as reading what the other person sent.
   await db
     .update(message)
     .set({ readAt: new Date() })
     .where(and(eq(message.conversationId, conversationId), ne(message.senderId, userId), isNull(message.readAt)));
-  return { ...head, messages };
+  return { ...head, messages: withFiles };
 }
 
 export async function countUnread(userId: string) {

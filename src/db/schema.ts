@@ -106,6 +106,17 @@ export const message = pgTable(
   (t) => [index("message_conversation_idx").on(t.conversationId, t.createdAt)],
 );
 
+// Photos are re-encoded to webp and served by /api/images; other files are downloaded through
+// /api/attachments, which only lets the two people in the conversation fetch them.
+export const messageAttachment = pgTable("message_attachment", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  messageId: uuid("message_id").notNull().references(() => message.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: ["image", "file"] }).notNull(),
+  storageKey: text("storage_key").notNull(),
+  fileName: text("file_name").notNull(),
+  sizeBytes: integer("size_bytes").notNull(),
+}, (t) => [index("message_attachment_message_idx").on(t.messageId)]);
+
 export const contactMessage = pgTable("contact_message", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: text("name").notNull(),
