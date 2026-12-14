@@ -1,6 +1,7 @@
 // Development seed: categories (from the legacy schema) and clearly-marked DEMO listings.
 // Demo photos are generated illustrations (not real photographs) rendered from the app's product art.
 // Safe to run repeatedly: rows are matched by serial number.
+import { hashPassword } from "better-auth/crypto";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -74,11 +75,23 @@ function renderPhotoSvg(kind: ArtKind, variant: number, tint: string): Buffer {
   );
 }
 
+// Local demo login for trying the app as a buyer/seller. Development data only: never seed production.
+const demoLogin = { id: "demo-login", name: "Demo User", email: "demo@lenshub.local", password: "LensHub-Demo-2026" };
+
+async function seedDemoLogin() {
+  await db.insert(schema.user).values({ id: demoLogin.id, name: demoLogin.name, email: demoLogin.email, emailVerified: true }).onConflictDoNothing();
+  await db.insert(schema.account)
+    .values({ id: `${demoLogin.id}-credential`, accountId: demoLogin.id, providerId: "credential", userId: demoLogin.id, password: await hashPassword(demoLogin.password) })
+    .onConflictDoNothing();
+}
+
 async function main() {
   await db.insert(schema.category).values(categories.map((name) => ({ name, slug: slugify(name) }))).onConflictDoNothing();
   await db.insert(schema.user)
     .values(sellers.map((s) => ({ ...s, emailVerified: true })))
     .onConflictDoNothing();
+
+  await seedDemoLogin();
 
   const cats = await db.select().from(schema.category);
   const catByName = (name: string) => cats.find((c) => c.name === name)!;

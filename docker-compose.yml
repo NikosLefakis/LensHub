@@ -46,7 +46,7 @@ services:
     environment:
       DATABASE_URL: postgres://lenshub:${POSTGRES_PASSWORD:-lenshub-dev-password}@db:5432/lenshub
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://localhost:3300}
+      BETTER_AUTH_URL: ${WEB_PUBLIC_URL:-http://localhost:3300}
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
       S3_ENDPOINT: http://storage:9000
@@ -58,6 +58,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      storage:
+        condition: service_started
 
 volumes:
   lenshub-pg:

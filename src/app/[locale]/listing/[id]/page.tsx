@@ -79,15 +79,15 @@ async function Detail({ id, locale, t }: { id: string; locale: Locale; t: Messag
           </section>
         )}
 
-        <dl className="grid gap-3 rounded-[1.75rem] bg-tint-sun p-5 sm:grid-cols-2">
-          <div>
+        <dl className="divide-y divide-ink/10 rounded-[1.75rem] bg-tint-sun px-5 py-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
             <dt className="text-xs font-bold uppercase tracking-wide opacity-70">{t.serialNumber}</dt>
-            <dd className="mt-1 font-mono text-lg font-bold tabular-nums">{maskSerial(item.serialNumber)}</dd>
-            <dd className="mt-1 text-xs opacity-70">{t.serialNote}</dd>
+            <dd className="font-mono text-lg font-bold tabular-nums">{maskSerial(item.serialNumber)}</dd>
+            <dd className="basis-full text-xs opacity-70">{t.serialNote}</dd>
           </div>
-          <div>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
             <dt className="text-xs font-bold uppercase tracking-wide opacity-70">{t.seller}</dt>
-            <dd className="mt-1 text-lg font-bold">{item.sellerName}</dd>
+            <dd className="text-lg font-bold">{item.sellerName}</dd>
           </div>
         </dl>
 

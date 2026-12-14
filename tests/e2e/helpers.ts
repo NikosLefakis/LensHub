@@ -5,7 +5,7 @@ export const uniqueId = () => `${Date.now()}${Math.floor(Math.random() * 1000)}`
 
 // Registers a throwaway account in its own browser context and returns its page.
 export async function registerUser(browser: Browser, name: string) {
-  const context = await browser.newContext({ baseURL: "http://localhost:3000" });
+  const context = await browser.newContext({ baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3000" });
   const page = await context.newPage();
   await page.goto("/en/register");
   await page.getByLabel("Name").fill(name);

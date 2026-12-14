@@ -1,3 +1,4 @@
+import { io } from "next/cache";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -39,7 +40,10 @@ async function Result({ locale, searchParams }: { locale: Locale; searchParams: 
   const serial = (Array.isArray(raw) ? raw[0] : raw)?.trim();
   if (!serial || serial.length < 3 || serial.length > 64) return null;
   const t = getMessages(locale);
-  if (isRateLimited(`serial:${clientIp(await headers())}`, limits.serialLookup)) {
+  const ip = clientIp(await headers());
+  // The limiter reads the clock; Next 16 only allows that after io() once request data is awaited.
+  await io();
+  if (isRateLimited(`serial:${ip}`, limits.serialLookup)) {
     return <p role="alert" className="mt-6 font-bold text-danger">{t.tooMany}</p>;
   }
   const result = await lookupSerial(serial);

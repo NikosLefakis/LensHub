@@ -6,3 +6,7 @@ node_modules
 !.env.example
 legacy
 coverage
+mockups
+test-results
+playwright-report
+tests
