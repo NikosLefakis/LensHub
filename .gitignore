@@ -15,3 +15,7 @@ next-env.d.ts
 !.env.example
 
 legacy/node_modules
+
+# tests
+/test-results
+/playwright-report

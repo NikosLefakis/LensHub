@@ -1,9 +1,11 @@
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { intlLocale, isLocale, type Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 import { lookupSerial } from "@/lib/queries/theft";
+import { clientIp, isRateLimited, limits } from "@/lib/rate-limit";
 
 export default async function StolenPage({ params, searchParams }: PageProps<"/[locale]/stolen">) {
   const { locale } = await params;
@@ -37,6 +39,9 @@ async function Result({ locale, searchParams }: { locale: Locale; searchParams: 
   const serial = (Array.isArray(raw) ? raw[0] : raw)?.trim();
   if (!serial || serial.length < 3 || serial.length > 64) return null;
   const t = getMessages(locale);
+  if (isRateLimited(`serial:${clientIp(await headers())}`, limits.serialLookup)) {
+    return <p role="alert" className="mt-6 font-bold text-danger">{t.tooMany}</p>;
+  }
   const result = await lookupSerial(serial);
   const date = result.reportedAt ? new Intl.DateTimeFormat(intlLocale[locale], { dateStyle: "medium" }).format(new Date(result.reportedAt)) : "";
   return result.stolen ? (

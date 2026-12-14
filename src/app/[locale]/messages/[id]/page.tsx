@@ -87,6 +87,7 @@ function Thread({ locale, id, thread }: { locale: Locale; id: string; thread: No
           placeholder={t.replyPlaceholder}
           submitLabel={t.contactSend}
           errorLabel={t.messageInvalid}
+          rateLabel={t.tooMany}
           maxLength={MAX_MESSAGE_LENGTH}
         />
       </div>

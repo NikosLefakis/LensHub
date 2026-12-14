@@ -148,6 +148,7 @@ async function ContactSeller({ listingId, sellerId, locale, t }: { listingId: st
         placeholder={t.contactPlaceholder}
         submitLabel={t.contactSend}
         errorLabel={t.messageInvalid}
+          rateLabel={t.tooMany}
         maxLength={MAX_MESSAGE_LENGTH}
       />
     </section>

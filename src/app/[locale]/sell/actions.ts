@@ -9,8 +9,10 @@ import { isLocale } from "@/lib/i18n/config";
 import { MAX_PHOTO_BYTES, MAX_PHOTOS, processImage, type ProcessedImage } from "@/lib/images";
 import { putImage } from "@/lib/storage";
 import { listingTypes } from "@/lib/queries/listings";
+import { parseEuroToCents } from "@/lib/price";
+import { isRateLimited, limits } from "@/lib/rate-limit";
 
-export type SellState = { error: "auth" | "invalid" | "serial" | "photo" } | null;
+export type SellState = { error: "auth" | "invalid" | "serial" | "photo" | "rate" } | null;
 
 const formSchema = z.object({
   categoryId: z.coerce.number().int().positive(),
@@ -33,6 +35,7 @@ export async function createListing(_prev: SellState, formData: FormData): Promi
 
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "auth" };
+  if (isRateLimited(`listing:${session.user.id}`, limits.listing)) return { error: "rate" };
 
   const parsed = formSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "invalid" };
@@ -40,9 +43,8 @@ export async function createListing(_prev: SellState, formData: FormData): Promi
 
   let priceCents: number | null = null;
   if (type !== "trade") {
-    const euros = Number(price.replace(",", "."));
-    if (!Number.isFinite(euros) || euros <= 0 || euros > 1_000_000) return { error: "invalid" };
-    priceCents = Math.round(euros * 100);
+    priceCents = parseEuroToCents(price);
+    if (priceCents === null) return { error: "invalid" };
   }
 
   const files = formData.getAll("photos").filter((f): f is File => f instanceof File && f.size > 0);

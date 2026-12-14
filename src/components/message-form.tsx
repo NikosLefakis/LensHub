@@ -10,10 +10,11 @@ type Props = {
   placeholder: string;
   submitLabel: string;
   errorLabel: string;
+  rateLabel: string;
   maxLength: number;
 };
 
-export function MessageForm({ action, locale, targetId, placeholder, submitLabel, errorLabel, maxLength }: Props) {
+export function MessageForm({ action, locale, targetId, placeholder, submitLabel, errorLabel, rateLabel, maxLength }: Props) {
   const [state, formAction, pending] = useActionState(action, null);
   const form = useRef<HTMLFormElement>(null);
   const sent = state && "sent" in state ? state.sent : null;
@@ -36,7 +37,7 @@ export function MessageForm({ action, locale, targetId, placeholder, submitLabel
         className="w-full resize-none rounded-2xl border-2 border-ink/20 bg-surface px-4 py-3 text-base"
       />
       {state && "error" in state && (
-        <p role="alert" className="text-sm font-bold text-danger">{errorLabel}</p>
+        <p role="alert" className="text-sm font-bold text-danger">{state.error === "rate" ? rateLabel : errorLabel}</p>
       )}
       <Button type="submit" disabled={pending} className="self-end">{submitLabel}</Button>
     </form>

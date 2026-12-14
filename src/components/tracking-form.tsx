@@ -7,7 +7,7 @@ type Props = {
   locale: string;
   equipmentId: string;
   actions: { value: string; label: string }[];
-  labels: { action: string; date: string; returnDate: string; recipient: string; save: string; invalid: string };
+  labels: { action: string; date: string; returnDate: string; recipient: string; save: string; invalid: string; rate: string };
 };
 
 const field = "w-full rounded-2xl border-2 border-ink/20 bg-surface px-3 py-2";
@@ -36,7 +36,7 @@ export function TrackingForm({ locale, equipmentId, actions, labels }: Props) {
       <label className="text-sm font-bold">{labels.returnDate}
         <input name="returnDate" type="date" className={`${field} mt-1 font-normal`} />
       </label>
-      {state && "error" in state && <p role="alert" className="text-sm font-bold text-danger sm:col-span-2">{labels.invalid}</p>}
+      {state && "error" in state && <p role="alert" className="text-sm font-bold text-danger sm:col-span-2">{state.error === "rate" ? labels.rate : labels.invalid}</p>}
       <Button type="submit" disabled={pending} className="sm:col-span-2 sm:justify-self-end">{labels.save}</Button>
     </form>
   );

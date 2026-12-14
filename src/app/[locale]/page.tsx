@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Search } from "lucide-react";
 import { Suspense } from "react";
 import { ListingCard } from "@/components/listing-card";
+import { LiveSearch } from "@/components/live-search";
 import { buttonVariants } from "@/components/ui/button";
 import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getMessages, type Messages } from "@/lib/i18n/messages";
@@ -20,7 +20,7 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
   return (
     <>
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid items-center gap-6 overflow-hidden rounded-[2.25rem] bg-accent p-7 sm:p-12 lg:grid-cols-[1.3fr_1fr] lg:p-16">
+        <div className="grid items-center gap-6 overflow-hidden rounded-[2.25rem] bg-accent p-7 text-on-accent sm:p-12 lg:grid-cols-[1.3fr_1fr] lg:p-16">
           <div>
             <h1 className="font-display text-[clamp(2.25rem,5vw,4.25rem)] font-extrabold leading-[1.08] tracking-[-0.05em]">
               {t.heroParts[0]}
@@ -54,21 +54,13 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
 async function SearchBar({ locale, t, searchParams }: { locale: Locale; t: Messages; searchParams: SearchParams }) {
   const { q = "", type = "", category = "" } = await searchParams;
   return (
-    <form action={`/${locale}`} className="mt-7 flex max-w-xl gap-1.5 rounded-full bg-white p-1.5" role="search">
-      <div className="relative flex-1">
-        <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-        <input
-          name="q"
-          defaultValue={q}
-          placeholder={t.searchPlaceholder}
-          aria-label={t.search}
-          className="h-11 w-full rounded-full bg-transparent pl-10 pr-3 text-base outline-none placeholder:text-muted"
-        />
-      </div>
-      {type && <input type="hidden" name="type" value={type} />}
-      {category && <input type="hidden" name="category" value={category} />}
-      <button type="submit" className={cn(buttonVariants({ variant: "dark" }))}>{t.search}</button>
-    </form>
+    <LiveSearch
+      locale={locale}
+      initialQuery={q}
+      type={type}
+      category={category}
+      labels={{ placeholder: t.searchPlaceholder, search: t.search }}
+    />
   );
 }
 

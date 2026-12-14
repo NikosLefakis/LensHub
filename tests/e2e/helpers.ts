@@ -1,0 +1,35 @@
+import { expect, type Browser, type Page } from "@playwright/test";
+import sharp from "sharp";
+
+export const uniqueId = () => `${Date.now()}${Math.floor(Math.random() * 1000)}`;
+
+// Registers a throwaway account in its own browser context and returns its page.
+export async function registerUser(browser: Browser, name: string) {
+  const context = await browser.newContext({ baseURL: "http://localhost:3000" });
+  const page = await context.newPage();
+  await page.goto("/en/register");
+  await page.getByLabel("Name").fill(name);
+  await page.getByLabel("Email").fill(`e2e-${name.toLowerCase()}-${uniqueId()}@lenshub.local`);
+  await page.getByLabel("Password").fill(`E2e-${uniqueId()}-Zz9`);
+  await page.getByRole("button", { name: "Create account" }).last().click();
+  await page.waitForURL("/en");
+  return { context, page };
+}
+
+export const testPhoto = (color: string) =>
+  sharp({ create: { width: 1800, height: 1200, channels: 3, background: color } }).jpeg().toBuffer();
+
+export async function publishListing(page: Page, title: string, serial: string, price = "120", photo?: Buffer) {
+  await page.goto("/en/sell");
+  await page.getByLabel("Category").selectOption({ index: 2 });
+  await page.getByLabel("Title").fill(title);
+  await page.getByLabel("Serial number").fill(serial);
+  await page.getByLabel("Price in euros").fill(price);
+  if (photo) {
+    await page.locator('input[name="photos"]').setInputFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer: photo });
+  }
+  await page.getByRole("button", { name: "Publish listing" }).click();
+  await page.waitForURL(/\/en\/listing\//);
+  await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  return page.url();
+}

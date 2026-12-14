@@ -5,6 +5,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { isLocale, locales } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
+import { themeInitScript } from "@/lib/theme";
 import "./globals.css";
 
 const brandFont = Manrope({ variable: "--font-brand", subsets: ["latin", "greek"] });
@@ -35,7 +36,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const t = getMessages(locale);
 
   return (
-    <html lang={locale} className={`${brandFont.variable} h-full antialiased`}>
+    <html lang={locale} suppressHydrationWarning className={`${brandFont.variable} h-full antialiased`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">
           {t.skip}

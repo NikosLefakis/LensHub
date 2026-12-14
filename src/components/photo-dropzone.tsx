@@ -1,6 +1,6 @@
 "use client";
 import { ImagePlus, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 const MAX_PHOTOS = 5;
@@ -10,14 +10,10 @@ type Labels = { label: string; drop: string; hint: string; remove: string };
 export function PhotoDropzone({ labels }: { labels: Labels }) {
   const input = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
-  const [previews, setPreviews] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
 
-  useEffect(() => {
-    const urls = files.map((f) => URL.createObjectURL(f));
-    setPreviews(urls);
-    return () => urls.forEach((u) => URL.revokeObjectURL(u));
-  }, [files]);
+  const previews = useMemo(() => files.map((f) => URL.createObjectURL(f)), [files]);
+  useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
 
   function commit(next: File[]) {
     const limited = next.slice(0, MAX_PHOTOS);

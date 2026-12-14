@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 type Labels = Pick<
   Messages,
   "fieldCategory" | "fieldName" | "fieldSerial" | "fieldDescription" | "fieldType" | "fieldPrice" | "fieldPriceDay" |
-  "submitListing" | "serialTaken" | "invalidForm" | "genericError" | "photosLabel" | "photosDrop" | "photosHint" | "photoRemove" | "photoInvalid" | "sale" | "rent" | "trade" | "loginToSell"
+  "submitListing" | "serialTaken" | "invalidForm" | "genericError" | "tooMany" | "photosLabel" | "photosDrop" | "photosHint" | "photoRemove" | "photoInvalid" | "sale" | "rent" | "trade" | "loginToSell"
 >;
 type Props = { locale: string; categories: { id: number; name: string }[]; t: Labels };
 
@@ -20,7 +20,7 @@ export function SellForm({ locale, categories, t }: Props) {
   const [state, action, pending] = useActionState<SellState, FormData>(createListing, null);
   const [type, setType] = useState<"sale" | "rent" | "trade">("sale");
 
-  const errorText = state?.error === "serial" ? t.serialTaken : state?.error === "auth" ? t.loginToSell : state?.error === "photo" ? t.photoInvalid : state?.error === "invalid" ? t.invalidForm : null;
+  const errorText = state?.error === "rate" ? t.tooMany : state?.error === "serial" ? t.serialTaken : state?.error === "auth" ? t.loginToSell : state?.error === "photo" ? t.photoInvalid : state?.error === "invalid" ? t.invalidForm : null;
 
   return (
     <form action={action} className="mt-8 space-y-5">

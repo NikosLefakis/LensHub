@@ -12,8 +12,9 @@ import {
   isParticipant,
   MAX_MESSAGE_LENGTH,
 } from "@/lib/queries/messages";
+import { isRateLimited, limits } from "@/lib/rate-limit";
 
-export type MessageState = { error: "auth" | "invalid" | "own" } | { sent: number } | null;
+export type MessageState = { error: "auth" | "invalid" | "own" | "rate" } | { sent: number } | null;
 
 const bodySchema = z.string().trim().min(1).max(MAX_MESSAGE_LENGTH);
 
@@ -23,6 +24,7 @@ export async function startConversation(_prev: MessageState, formData: FormData)
   if (!isLocale(locale)) return { error: "invalid" };
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "auth" };
+  if (isRateLimited(`message:${session.user.id}`, limits.message)) return { error: "rate" };
 
   const body = bodySchema.safeParse(formData.get("body"));
   const seller = await getListingSeller(String(formData.get("targetId")));
@@ -39,6 +41,7 @@ export async function sendMessage(_prev: MessageState, formData: FormData): Prom
   if (!isLocale(locale)) return { error: "invalid" };
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "auth" };
+  if (isRateLimited(`message:${session.user.id}`, limits.message)) return { error: "rate" };
 
   const conversationId = String(formData.get("targetId"));
   const body = bodySchema.safeParse(formData.get("body"));

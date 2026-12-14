@@ -1,5 +1,6 @@
-import { and, asc, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, or, sql, type SQLWrapper } from "drizzle-orm";
 import { db, schema } from "@/db";
+import { expandTerm, searchWords, SQL_FOLD_FROM, SQL_FOLD_TO } from "@/lib/search";
 
 export const listingTypes = ["sale", "rent", "trade"] as const;
 export type ListingType = (typeof listingTypes)[number];
@@ -10,9 +11,24 @@ export async function getCategories() {
   return db.select().from(schema.category).orderBy(schema.category.name);
 }
 
+const fold = (column: SQLWrapper) => sql`translate(${column}, ${SQL_FOLD_FROM}, ${SQL_FOLD_TO})`;
+const escapeLike = (term: string) => term.replace(/[%_\\]/g, "\\$&");
+
+// Every typed word must match the name, description or category (its synonyms count too).
+function searchConditions(q?: string) {
+  const { equipment, category: cat } = schema;
+  return searchWords(q ?? "").map((word) =>
+    or(
+      ...expandTerm(word).flatMap((term) => {
+        const pattern = `%${escapeLike(term)}%`;
+        return [ilike(fold(equipment.name), pattern), ilike(fold(equipment.description), pattern), ilike(fold(cat.name), pattern)];
+      }),
+    ),
+  );
+}
+
 export async function getListings({ q, type, category }: ListingFilters) {
   const { listing, equipment, equipmentImage, category: cat, user } = schema;
-  const escaped = q?.replace(/[%_\\]/g, "\\$&");
   return db
     .select({
       id: listing.id,
@@ -36,7 +52,7 @@ export async function getListings({ q, type, category }: ListingFilters) {
         eq(listing.status, "active"),
         type ? eq(listing.type, type) : undefined,
         category ? eq(cat.slug, category) : undefined,
-        escaped ? or(ilike(equipment.name, `%${escaped}%`), ilike(cat.name, `%${escaped}%`)) : undefined,
+        ...searchConditions(q),
       ),
     )
     .orderBy(desc(listing.createdAt))

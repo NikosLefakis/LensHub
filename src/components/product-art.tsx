@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 // Authored placeholder art per equipment kind, used until sellers upload photos.
 const INK = "#231f20";
 const CREAM = "#fff6e0";
@@ -107,7 +108,7 @@ const shapes: Record<ArtKind, React.ReactNode> = {
 
 export function ProductArt({ kind, className }: { kind: ArtKind; className?: string }) {
   return (
-    <svg viewBox="0 0 200 150" aria-hidden className={className} preserveAspectRatio="xMidYMid meet">
+    <svg viewBox="0 0 200 150" aria-hidden className={cn("dark:[filter:invert(1)_hue-rotate(180deg)]", className)} preserveAspectRatio="xMidYMid meet">
       {shapes[kind]}
     </svg>
   );

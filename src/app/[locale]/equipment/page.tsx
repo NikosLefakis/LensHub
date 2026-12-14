@@ -52,7 +52,7 @@ async function EquipmentContent({ locale }: { locale: Locale }) {
   const actionOptions = Object.entries(t.actions).map(([value, label]) => ({ value, label }));
   const formLabels = {
     action: t.entryAction, date: t.entryDate, returnDate: t.entryReturn,
-    recipient: t.entryRecipient, save: t.entrySave, invalid: t.entryInvalid,
+    recipient: t.entryRecipient, save: t.entrySave, invalid: t.entryInvalid, rate: t.tooMany,
   };
   return (
     <ul className="mt-8 flex flex-col gap-4">
@@ -99,7 +99,7 @@ async function EquipmentContent({ locale }: { locale: Locale }) {
             <details className="mt-4 rounded-2xl bg-tint-rose p-4">
               <summary className="cursor-pointer font-bold">{t.theftReport}</summary>
               <div className="mt-3">
-                <TheftForm locale={locale} equipmentId={item.id} labels={{ location: t.theftLocation, description: t.theftDescription, submit: t.theftSubmit, invalid: t.theftInvalid, warning: t.theftWarning }} />
+                <TheftForm locale={locale} equipmentId={item.id} labels={{ location: t.theftLocation, description: t.theftDescription, submit: t.theftSubmit, invalid: t.theftInvalid, rate: t.tooMany, warning: t.theftWarning }} />
               </div>
             </details>
           )}

@@ -8,8 +8,9 @@ import { auth } from "@/lib/auth";
 import { isLocale } from "@/lib/i18n/config";
 import { ownsEntry, ownsEquipment } from "@/lib/queries/equipment";
 import { clearTheftFlag, reportTheft } from "@/lib/queries/theft";
+import { isRateLimited, limits } from "@/lib/rate-limit";
 
-export type EntryState = { error: "auth" | "invalid" } | { saved: number } | null;
+export type EntryState = { error: "auth" | "invalid" | "rate" } | { saved: number } | null;
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => !Number.isNaN(Date.parse(d)));
 const entrySchema = z.object({
@@ -25,6 +26,7 @@ export async function addTrackingEntry(_prev: EntryState, formData: FormData): P
   if (!isLocale(locale)) return { error: "invalid" };
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "auth" };
+  if (isRateLimited(`tracking:${session.user.id}`, limits.tracking)) return { error: "rate" };
 
   const parsed = entrySchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: "invalid" };
@@ -60,6 +62,7 @@ export async function reportTheftAction(_prev: EntryState, formData: FormData): 
   if (!isLocale(locale)) return { error: "invalid" };
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) return { error: "auth" };
+  if (isRateLimited(`theft:${session.user.id}`, limits.theft)) return { error: "rate" };
   const parsed = theftSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success || !(await ownsEquipment(parsed.data.equipmentId, session.user.id))) return { error: "invalid" };
   await reportTheft(parsed.data.equipmentId, session.user.id, parsed.data.location, parsed.data.description);

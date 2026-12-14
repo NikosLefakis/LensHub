@@ -36,12 +36,12 @@ async function SellContent({ locale }: { locale: Locale }) {
     );
   }
   const categories = (await getCategories()).map(({ id, name }) => ({ id, name }));
-  const { fieldCategory, fieldName, fieldSerial, fieldDescription, fieldType, fieldPrice, fieldPriceDay, submitListing, serialTaken, invalidForm, genericError, photosLabel, photosDrop, photosHint, photoRemove, photoInvalid, sale, rent, trade, loginToSell } = t;
+  const { fieldCategory, fieldName, fieldSerial, fieldDescription, fieldType, fieldPrice, fieldPriceDay, submitListing, serialTaken, invalidForm, genericError, tooMany, photosLabel, photosDrop, photosHint, photoRemove, photoInvalid, sale, rent, trade, loginToSell } = t;
   return (
     <SellForm
       locale={locale}
       categories={categories}
-      t={{ fieldCategory, fieldName, fieldSerial, fieldDescription, fieldType, fieldPrice, fieldPriceDay, submitListing, serialTaken, invalidForm, genericError, photosLabel, photosDrop, photosHint, photoRemove, photoInvalid, sale, rent, trade, loginToSell }}
+      t={{ fieldCategory, fieldName, fieldSerial, fieldDescription, fieldType, fieldPrice, fieldPriceDay, submitListing, serialTaken, invalidForm, genericError, tooMany, photosLabel, photosDrop, photosHint, photoRemove, photoInvalid, sale, rent, trade, loginToSell }}
     />
   );
 }
