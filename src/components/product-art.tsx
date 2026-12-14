@@ -3,13 +3,15 @@ const INK = "#231f20";
 const CREAM = "#fff6e0";
 const RED = "#e63946";
 
-export type ArtKind = "body" | "lens" | "zoom" | "tripod" | "light" | "cage";
+export type ArtKind = "body" | "lens" | "zoom" | "tripod" | "light" | "cage" | "card" | "battery";
 
 const categoryArt: Record<string, ArtKind> = {
   lenses: "lens",
   tripods: "tripod",
   lighting: "light",
   "supports-and-rigs": "cage",
+  "memory-cards-and-readers": "card",
+  "batteries-and-chargers": "battery",
 };
 
 export function artKindFor(categorySlug: string, name: string): ArtKind {
@@ -72,6 +74,24 @@ const shapes: Record<ArtKind, React.ReactNode> = {
       ))}
       <rect x="97" y="94" width="6" height="30" fill={INK} />
       <path d="M100 124L78 140M100 124L122 140" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+    </>
+  ),
+  card: (
+    <>
+      <path d="M62 34h58l22 22v66a6 6 0 0 1-6 6H62a6 6 0 0 1-6-6V40a6 6 0 0 1 6-6z" fill={INK} />
+      {[70, 80, 90, 100, 110].map((x) => (
+        <rect key={x} x={x} y="100" width="5" height="18" rx="1.5" fill={CREAM} opacity=".8" />
+      ))}
+      <rect x="68" y="48" width="46" height="30" rx="3" fill={CREAM} opacity=".55" />
+      <circle cx="128" cy="46" r="4" fill={RED} />
+    </>
+  ),
+  battery: (
+    <>
+      <rect x="54" y="44" width="92" height="64" rx="10" fill={INK} />
+      <rect x="146" y="64" width="12" height="24" rx="3" fill={INK} />
+      <rect x="62" y="52" width="76" height="48" rx="5" fill={CREAM} opacity=".4" />
+      <path d="M104 56l-14 26h12l-6 18 18-28h-12z" fill={RED} />
     </>
   ),
   cage: (

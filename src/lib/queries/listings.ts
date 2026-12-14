@@ -60,6 +60,7 @@ export async function getListing(id: string) {
       priceCents: listing.priceCents,
       createdAt: listing.createdAt,
       equipmentId: equipment.id,
+      sellerId: equipment.ownerId,
       name: equipment.name,
       description: equipment.description,
       serialNumber: equipment.serialNumber,

@@ -27,7 +27,7 @@ export function Header({ locale }: { locale: Locale }) {
           <Suspense fallback={<span className="size-9" aria-hidden />}>
             <LanguageSwitch locale={locale} label={t.language} />
           </Suspense>
-          <AuthMenu locale={locale} labels={{ login: t.login, register: t.register, logout: t.logout }} />
+          <AuthMenu locale={locale} labels={{ login: t.login, register: t.register, logout: t.logout, messages: t.messagesNav }} />
           <Link href={`/${locale}/sell`} className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex")}>
             {t.publish}
           </Link>

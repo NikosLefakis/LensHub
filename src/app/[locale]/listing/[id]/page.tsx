@@ -1,7 +1,13 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { headers } from "next/headers";
 import { Suspense } from "react";
+import { MessageForm } from "@/components/message-form";
+import { buttonVariants } from "@/components/ui/button";
+import { auth } from "@/lib/auth";
+import { getExistingConversationId, MAX_MESSAGE_LENGTH } from "@/lib/queries/messages";
+import { startConversation } from "@/app/[locale]/messages/actions";
 import { formatPrice, stripDemoPrefix } from "@/components/listing-card";
 import { PhotoGallery } from "@/components/photo-gallery";
 import { artKindFor, ProductArt } from "@/components/product-art";
@@ -103,10 +109,47 @@ async function Detail({ id, locale, t }: { id: string; locale: Locale; t: Messag
           )}
         </section>
 
-        <p className="rounded-full border-[3px] border-dashed border-ink/30 px-5 py-3 text-center text-sm font-medium">
-          {t.contactSoon}
-        </p>
+        <Suspense fallback={<div className="h-40 animate-pulse rounded-[1.75rem] bg-sunken" aria-hidden />}>
+          <ContactSeller listingId={item.id} sellerId={item.sellerId} locale={locale} t={t} />
+        </Suspense>
       </div>
     </div>
+  );
+}
+
+async function ContactSeller({ listingId, sellerId, locale, t }: { listingId: string; sellerId: string; locale: Locale; t: Messages }) {
+  const session = await auth.api.getSession({ headers: await headers() });
+  const box = "rounded-[1.75rem] bg-tint-sky p-5";
+  if (!session) {
+    return (
+      <div className={box}>
+        <p className="font-bold">{t.contactLogin}</p>
+        <Link href={`/${locale}/login`} className={`${buttonVariants()} mt-3`}>{t.login}</Link>
+      </div>
+    );
+  }
+  if (session.user.id === sellerId) return <p className={`${box} font-bold`}>{t.contactOwn}</p>;
+
+  const existing = await getExistingConversationId(listingId, session.user.id);
+  if (existing) {
+    return (
+      <div className={box}>
+        <Link href={`/${locale}/messages/${existing}`} className={buttonVariants()}>{t.contactOpen}</Link>
+      </div>
+    );
+  }
+  return (
+    <section className={box}>
+      <h2 className="mb-3 font-bold">{t.contactTitle}</h2>
+      <MessageForm
+        action={startConversation}
+        locale={locale}
+        targetId={listingId}
+        placeholder={t.contactPlaceholder}
+        submitLabel={t.contactSend}
+        errorLabel={t.messageInvalid}
+        maxLength={MAX_MESSAGE_LENGTH}
+      />
+    </section>
   );
 }
