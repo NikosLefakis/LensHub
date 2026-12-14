@@ -1,0 +1,52 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ζ · Pro Console · LensHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f4;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#dbe1e8;--teal:#0f8f83;--tealsoft:#d9f2ee}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:6px}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 20px;height:60px}
+.logo{font-weight:700;letter-spacing:-.02em;display:flex;gap:8px;align-items:center}.logo i{width:22px;height:22px;border-radius:6px;background:var(--teal)}
+.q{flex:1;max-width:520px;margin:0 auto 0 24px;position:relative}.q input{width:100%;height:38px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px 0 34px;font:inherit}.q input:focus{outline:0;border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px #0f8f8322}.q svg{position:absolute;left:11px;top:11px;width:16px;stroke:var(--muted);fill:none;stroke-width:2}
+.btn{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:#fff;font:500 14px Inter;display:inline-flex;align-items:center;cursor:pointer;transition:background .15s,transform .15s}.btn:hover{background:var(--bg)}.btn:active{transform:scale(.97)}.btn.p{background:var(--teal);border-color:var(--teal);color:#fff}.btn.p:hover{background:#0b7a70}
+.layout{display:grid;grid-template-columns:260px 1fr;gap:20px;max-width:1320px;margin:0 auto;padding:20px}
+aside{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;align-self:start;position:sticky;top:80px}
+aside h4{margin:0 0 10px;font:600 12px Inter;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}aside section{padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}aside section:last-child{border:0;margin:0;padding:0}
+.chk{display:flex;align-items:center;gap:10px;padding:6px 0;cursor:pointer;font-size:14px}.chk input{accent-color:var(--teal);width:16px;height:16px}.chk em{margin-left:auto;font:normal 12px 'JetBrains Mono';color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--teal)}.rv{display:flex;justify-content:space-between;font:12px 'JetBrains Mono';color:var(--muted)}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:16px}.bar h1{font:600 20px Inter;margin:0;letter-spacing:-.02em}.bar span{color:var(--muted);font-size:14px}.bar select{margin-left:auto;height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:0 10px;font:inherit}
+.hint{background:var(--tealsoft);border:1px solid #b6e3dc;border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:14px;color:#0b5c54}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:border-color .2s,box-shadow .2s}.card:hover{border-color:var(--teal);box-shadow:0 6px 18px -10px #0f172a40}
+.ph{aspect-ratio:16/11;background:linear-gradient(180deg,#f6f8fa,#e8edf1);display:grid;place-items:center;position:relative}.ph svg{width:60%}
+.tag{position:absolute;left:10px;top:10px;font:500 11px Inter;background:#fff;border:1px solid var(--line);border-radius:6px;padding:3px 8px}.tag.sale{border-color:var(--teal);color:var(--teal)}
+.b{padding:12px 14px 14px}.b h3{margin:0;font-size:15px;font-weight:600}.m{display:flex;justify-content:space-between;margin-top:4px;color:var(--muted);font-size:12px}.sn{font-family:'JetBrains Mono';font-size:11px}
+.pr{margin-top:10px;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}.empty{padding:48px;text-align:center;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:12px;grid-column:1/-1}
+.badge{position:fixed;right:12px;bottom:12px;background:var(--ink);color:#fff;font-size:12px;padding:8px 14px;border-radius:99px;z-index:9}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{position:static}.q{margin-left:8px}.top .btn:not(.p){display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="top"><a class="logo" href="#"><i></i>LensHub</a><div class="q"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="s" placeholder="Αναζήτηση εξοπλισμού ή σειριακού" aria-label="Αναζήτηση"></div><a class="btn" href="#">EN</a><a class="btn" href="#">Σύνδεση</a><a class="btn p" href="#">Δημοσίευση</a></div>
+<div class="layout"><aside>
+<section><h4>Τύπος</h4><div id="types"></div></section>
+<section><h4>Κατηγορία</h4><div id="cats"></div></section>
+<section><h4>Μέγιστη τιμή</h4><input type="range" id="pr" min="50" max="1500" step="50" value="1500"><div class="rv"><span>50 €</span><span id="prv">1.500 €</span></div></section></aside>
+<main><div class="bar"><h1>Αγγελίες</h1><span id="n"></span><select id="so" aria-label="Ταξινόμηση"><option value="new">Πιο πρόσφατα</option><option value="lo">Τιμή: χαμηλή → υψηλή</option><option value="hi">Τιμή: υψηλή → χαμηλή</option></select></div>
+<div class="hint"><b>Κάθε αγγελία έχει σειριακό αριθμό.</b> Ελέγχεται απέναντι στις αναφορές κλοπής πριν δημοσιευτεί.</div>
+<div class="grid" id="grid"></div></main></div>
+<a class="badge" href="index.html">← Mockup Ζ · όλες</a>
+<script src="shared.js"></script><script>
+const C={fg:"#1e293b",mid:"#94a3b8",accent:"#0f8f83"};const num=p=>p.includes("Ανταλλαγή")?null:parseInt(p.replace(/\./g,""));
+const S={types:new Set(["sale","rent","trade"]),cat:"Όλες",max:1500,q:"",sort:"new"};
+const tcount=k=>LH.items.filter(i=>i.type==k).length;
+document.getElementById("types").innerHTML=["sale","rent","trade"].map(k=>`<label class="chk"><input type="checkbox" checked data-k="${k}">${LH.typeLabel[k]}<em>${tcount(k)}</em></label>`).join("");
+document.getElementById("cats").innerHTML=LH.cats.slice(0,7).map((c,i)=>`<label class="chk"><input type="radio" name="c" ${i?"":"checked"} value="${c}">${c}</label>`).join("");
+function draw(){let L=LH.items.map((x,i)=>({...x,i})).filter(x=>S.types.has(x.type)&&(S.cat=="Όλες"||x.cat==S.cat||(S.cat=="Mirrorless"&&x.cat=="Mirrorless"))&&(num(x.price)==null||num(x.price)<=S.max)&&x.name.toLowerCase().includes(S.q));
+if(S.sort!="new")L.sort((a,b)=>((num(a.price)??1e9)-(num(b.price)??1e9))*(S.sort=="lo"?1:-1));
+document.getElementById("n").textContent=L.length+" αποτελέσματα";
+document.getElementById("grid").innerHTML=L.length?L.map(x=>`<article class="card"><div class="ph">${LH.art(x.art,C)}<span class="tag ${x.type}">${LH.typeLabel[x.type]}</span></div><div class="b"><h3>${x.name}</h3><div class="m"><span>${x.cat} · ${x.city}</span><span class="sn">SN ···${4210+x.i*37}</span></div><div class="pr">${x.price}</div></div></article>`).join(""):`<div class="empty"><b>Δεν βρέθηκαν αγγελίες</b><br>Δοκίμασε να χαλαρώσεις τα φίλτρα.</div>`}
+document.getElementById("types").onchange=e=>{e.target.checked?S.types.add(e.target.dataset.k):S.types.delete(e.target.dataset.k);draw()};
+document.getElementById("cats").onchange=e=>{S.cat=e.target.value;draw()};
+document.getElementById("pr").oninput=e=>{S.max=+e.target.value;document.getElementById("prv").textContent=S.max.toLocaleString("el-GR")+" €";draw()};
+document.getElementById("s").oninput=e=>{S.q=e.target.value.toLowerCase();draw()};document.getElementById("so").onchange=e=>{S.sort=e.target.value;draw()};draw();
+</script></body></html>

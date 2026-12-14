@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><title>Tag-Lens</title>
+<path fill-rule="evenodd" d="M52 36h112l52 52v124a8 8 0 0 1-8 8H52a8 8 0 0 1-8-8V44a8 8 0 0 1 8-8zM128 84a56 56 0 1 0 0 112 56 56 0 0 0 0-112zM172 70a9 9 0 1 0 0 .01z"/>
+<circle cx="128" cy="140" r="38"/><circle cx="128" cy="140" r="14" fill="#fff"/></svg>

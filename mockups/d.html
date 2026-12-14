@@ -1,0 +1,43 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Δ · Spec Sheet · LensHub</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efefea;--ink:#111;--muted:#6a6a64;--line:#111;--or:#ff4f00;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.top{display:flex;align-items:center;gap:24px;height:56px;border-bottom:2px solid var(--line);font-size:14px;font-weight:500}.top nav{margin-left:auto;display:flex;gap:22px;align-items:center}
+.top a:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}.go{background:var(--ink);color:var(--bg);padding:8px 16px}.go:hover{background:var(--or);text-decoration:none!important}
+.logo{font-weight:800;letter-spacing:-.04em;font-size:20px}
+.hero{display:grid;grid-template-columns:1fr minmax(260px,380px);gap:32px;padding:clamp(28px,5vw,64px) 0 28px;border-bottom:2px solid var(--line);align-items:end}
+h1{font:800 clamp(52px,11vw,160px)/.86 Inter;letter-spacing:-.065em;margin:0;text-transform:none}h1 span{color:var(--or)}
+.side p{margin:0 0 18px;font-size:17px;max-width:30ch}.side form{display:flex;border:2px solid var(--ink)}.side input{flex:1;border:0;background:#fff;height:52px;padding:0 14px;font:inherit;min-width:0}.side input:focus{outline:0;background:#fff7f2}
+.side button{border:0;background:var(--ink);color:var(--bg);padding:0 18px;font:600 14px Inter;cursor:pointer;transition:background .2s}.side button:hover{background:var(--or)}
+.ctl{display:flex;gap:22px;flex-wrap:wrap;padding:16px 0;border-bottom:2px solid var(--line);font-weight:600;font-size:15px}
+.ctl button{background:none;border:0;font:inherit;cursor:pointer;padding:0;color:var(--muted);text-underline-offset:6px;text-decoration-thickness:2px}.ctl button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--or)}.ctl span{margin-left:auto;font:400 13px 'JetBrains Mono',monospace;color:var(--muted)}
+.head,.r{display:grid;grid-template-columns:48px 96px 1.6fr 1fr 1fr 130px 110px;gap:16px;align-items:center;padding:0 4px}
+.head{padding-top:12px;padding-bottom:10px;font:500 11px 'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);border-bottom:1px solid var(--line)}
+.r{border-bottom:1px solid #11111133;padding-top:12px;padding-bottom:12px;transition:background .2s,color .2s}.r:hover{background:var(--ink);color:var(--bg)}.r:hover .mono{color:#bbb}
+.r .th{width:96px;aspect-ratio:4/3;background:#e3e3dc;display:grid;place-items:center}.r:hover .th{background:#1d1d1d}.th svg{width:80%}
+.r b{font-weight:600;font-size:18px;letter-spacing:-.02em}.mono{font:400 13px 'JetBrains Mono',monospace;color:var(--muted)}.num{font:500 13px 'JetBrains Mono',monospace}
+.tag{font:500 12px 'JetBrains Mono',monospace;text-transform:uppercase}.tag i{display:inline-block;width:9px;height:9px;background:var(--or);margin-right:6px}.tag.rent i{background:#111;border:0}.tag.trade i{background:none;border:2px solid var(--or)}
+.price{font:600 18px Inter;text-align:right;font-variant-numeric:tabular-nums}
+.badge{position:fixed;right:12px;bottom:12px;background:var(--or);color:#111;font-weight:600;font-size:12px;padding:8px 14px;z-index:9}
+footer{padding:28px 0 40px;font-size:13px;color:var(--muted)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.head{display:none}.r{grid-template-columns:96px 1fr auto;grid-template-areas:"t n p" "t m p"}.r>:nth-child(1),.r>:nth-child(5),.r>:nth-child(6){display:none}.r .th{grid-area:t}.r>:nth-child(3){grid-area:n}.r>:nth-child(4){grid-area:m}.price{grid-area:p}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><div class="wrap">
+<div class="top"><a class="logo" href="#">LensHub</a><nav><a href="#">Αγορά</a><a href="#">Ενοικίαση</a><a href="#">Ανταλλαγή</a><a href="#">EN</a><a class="go" href="#">Δημοσίευση ↗</a></nav></div>
+<section class="hero"><h1>Εξοπλισμός<br>με <span>ιστορικό.</span></h1>
+<div class="side"><p>Κάθε αγγελία: σειριακός αριθμός, κατάσταση, πωλητής. Όλα σε μια γραμμή.</p><form onsubmit="return false"><input placeholder="Αναζήτηση" aria-label="Αναζήτηση"><button>Ψάξε</button></form></div></section>
+<div class="ctl" id="ctl"></div>
+<div class="head"><span>#</span><span></span><span>Προϊόν</span><span>Κατηγορία</span><span>Τοποθεσία</span><span>Τύπος</span><span style="text-align:right">Τιμή</span></div>
+<div id="rows"></div><footer>LensHub · Marketplace φωτογραφικού εξοπλισμού</footer></div>
+<a class="badge" href="index.html">← Mockup Δ · όλες</a>
+<script src="shared.js"></script><script>
+const C={fg:"#111",mid:"#777",accent:"#ff4f00"};let type="all";const T=[["all","Όλα"],["sale","Πώληση"],["rent","Ενοικίαση"],["trade","Ανταλλαγή"]];
+function draw(){const L=LH.items.filter(i=>type=="all"||i.type==type);
+document.getElementById("ctl").innerHTML=T.map(([k,l])=>`<button aria-pressed="${type==k}" data-k="${k}">${l}</button>`).join("")+`<span>${L.length} αγγελίες</span>`;
+document.getElementById("rows").innerHTML=L.map((i,n)=>`<a class="r" href="#"><span class="num">${String(n+1).padStart(2,"0")}</span><span class="th">${LH.art(i.art,C)}</span><span><b>${i.name}</b><br><span class="mono">SN ···${4210+n*37}</span></span><span class="mono">${i.cat}</span><span class="mono">${i.city}</span><span class="tag ${i.type}"><i></i>${LH.typeLabel[i.type]}</span><span class="price">${i.price}</span></a>`).join("");
+document.querySelectorAll("#ctl button").forEach(b=>b.onclick=()=>{type=b.dataset.k;draw()})}draw();
+</script></body></html>

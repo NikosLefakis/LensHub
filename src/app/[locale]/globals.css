@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+/* LensHub design tokens: Film Stock palette (see brand/GUIDELINES.md).
+   Yellow is a fill colour (ink text on it). Red is for graphics and large text only;
+   --color-danger is the text-safe red for errors. */
+@theme {
+  --color-paper: #fff6e0;
+  --color-surface: #fffbf0;
+  --color-sunken: #f6ead0;
+  --color-ink: #231f20;
+  --color-muted: #6a6256;
+  --color-line: #e8dcc0;
+  --color-accent: #ffc93c;
+  --color-accent-strong: #f0b520;
+  --color-accent-soft: #ffeab0;
+  --color-signal: #e63946;
+  --color-danger: #c42b38;
+  --color-ok: #1f7a6f;
+
+  --font-sans: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+
+  --shadow-card: 0 1px 2px rgb(35 31 32 / 0.06), 0 10px 28px -14px rgb(35 31 32 / 0.18);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-text-size-adjust: 100%;
+}
+
+body { font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
+h1, h2, h3 { text-wrap: balance; }
+
+::selection { background: var(--color-accent-soft); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 4px; }
+input::placeholder { color: var(--color-muted); opacity: 0.85; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
