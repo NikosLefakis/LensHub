@@ -47,7 +47,7 @@ export function LiveSearch({ locale, initialQuery, type, category, labels }: Pro
     <form
       action={`/${locale}`}
       role="search"
-      className="mt-7 flex max-w-xl gap-1.5 rounded-full bg-surface p-1.5"
+      className="mt-7 flex max-w-xl gap-1.5 rounded-full bg-surface p-1.5 focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ink"
       onSubmit={(e) => {
         e.preventDefault();
         lastPushed.current = query.trim();
@@ -69,7 +69,7 @@ export function LiveSearch({ locale, initialQuery, type, category, labels }: Pro
           type="search"
           autoComplete="off"
           maxLength={80}
-          className="h-11 w-full appearance-none rounded-full bg-transparent pl-10 pr-3 text-base outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none"
+          className="h-11 w-full appearance-none rounded-full bg-transparent text-ink pl-10 pr-3 text-base outline-none focus-visible:outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none"
         />
       </div>
       {type && <input type="hidden" name="type" value={type} />}

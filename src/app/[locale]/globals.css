@@ -63,7 +63,10 @@ body { font-size: 1rem; line-height: 1.5; text-wrap: pretty; }
 h1, h2, h3 { text-wrap: balance; }
 
 ::selection { background: var(--color-accent-soft); color: var(--color-ink); }
-:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 4px; }
+/* In the base layer so utility classes such as focus-visible:outline-none can override it. */
+@layer base {
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 4px; }
+}
 input::placeholder { color: var(--color-muted); opacity: 0.85; }
 
 @media (prefers-reduced-motion: reduce) {
