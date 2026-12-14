@@ -87,6 +87,21 @@ const el = {
   replyPlaceholder: "Γράψε μια απάντηση",
   backToInbox: "Όλα τα μηνύματα",
   aboutListing: "Αγγελία",
+  equipmentNav: "Ο εξοπλισμός μου",
+  equipmentTitle: "Ο εξοπλισμός μου",
+  equipmentText: "Κράτα ιστορικό για κάθε κομμάτι: σε ποιον το δάνεισες, το νοίκιασες ή το πούλησες.",
+  equipmentEmpty: "Δεν έχεις καταχωρίσει εξοπλισμό ακόμα.",
+  equipmentLogin: "Συνδέσου για να δεις τον εξοπλισμό σου.",
+  statusLabels: { owned: "Στην κατοχή μου", listed: "Σε αγγελία", stolen: "Δηλωμένος κλεμμένος" },
+  addEntry: "Νέα καταγραφή",
+  entryAction: "Ενέργεια",
+  entryDate: "Ημερομηνία",
+  entryReturn: "Επιστροφή (προαιρετικά)",
+  entryRecipient: "Πρόσωπο",
+  entrySave: "Αποθήκευση",
+  entryInvalid: "Έλεγξε τα πεδία: η επιστροφή δεν μπορεί να είναι πριν την ημερομηνία.",
+  entryDelete: "Διαγραφή καταγραφής",
+  returnedOn: "επιστροφή",
 };
 
 const en: typeof el = {
@@ -176,6 +191,21 @@ const en: typeof el = {
   replyPlaceholder: "Write a reply",
   backToInbox: "All messages",
   aboutListing: "Listing",
+  equipmentNav: "My gear",
+  equipmentTitle: "My gear",
+  equipmentText: "Keep a history for every piece: who you lent, rented or sold it to.",
+  equipmentEmpty: "You have not registered any gear yet.",
+  equipmentLogin: "Log in to see your gear.",
+  statusLabels: { owned: "In my possession", listed: "Listed", stolen: "Reported stolen" },
+  addEntry: "New entry",
+  entryAction: "Action",
+  entryDate: "Date",
+  entryReturn: "Return (optional)",
+  entryRecipient: "Person",
+  entrySave: "Save",
+  entryInvalid: "Check the fields: the return cannot be before the date.",
+  entryDelete: "Delete entry",
+  returnedOn: "return",
 };
 
 export type Messages = typeof el;
