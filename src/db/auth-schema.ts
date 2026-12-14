@@ -1,4 +1,4 @@
-import { boolean, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, date, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 // Tables required by Better Auth (email/password + OAuth accounts + sessions).
 export const user = pgTable("user", {
@@ -7,6 +7,12 @@ export const user = pgTable("user", {
   email: text("email").notNull().unique(),
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
+  // Profile fields managed by the app (Better Auth ignores unknown columns).
+  nickname: text("nickname"),
+  bio: text("bio"),
+  city: text("city"),
+  birthDate: date("birth_date"), // private: only ever shown to the owner
+  avatarKey: text("avatar_key"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

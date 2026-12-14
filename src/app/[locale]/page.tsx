@@ -85,8 +85,8 @@ async function Listings({ locale, t, searchParams }: { locale: Locale; t: Messag
 
   const tab = (active: boolean) =>
     cn(
-      "inline-flex h-10 items-center rounded-full border-[3px] border-ink px-5 text-[15px] font-bold transition-transform duration-300 ease-spring hover:scale-105 active:scale-95",
-      active ? "bg-ink text-paper" : "bg-transparent",
+      "inline-flex h-10 items-center rounded-full px-5 text-[15px] font-bold transition-[transform,background-color] duration-300 ease-spring active:scale-95",
+      active ? "bg-ink text-paper" : "bg-sunken hover:bg-ink/10",
     );
 
   return (
@@ -102,9 +102,9 @@ async function Listings({ locale, t, searchParams }: { locale: Locale; t: Messag
       </div>
 
       <div className="mt-3 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:thin]">
-        <Link href={href({ category: undefined })} className={cn(tab(!category), "h-9 shrink-0 border-2 px-4 text-sm")}>{t.allCategories}</Link>
+        <Link href={href({ category: undefined })} className={cn(tab(!category), "h-9 shrink-0 px-4 text-sm")}>{t.allCategories}</Link>
         {categories.map((c) => (
-          <Link key={c.id} href={href({ category: c.slug })} className={cn(tab(category === c.slug), "h-9 shrink-0 border-2 px-4 text-sm")}>{c.name}</Link>
+          <Link key={c.id} href={href({ category: c.slug })} className={cn(tab(category === c.slug), "h-9 shrink-0 px-4 text-sm")}>{c.name}</Link>
         ))}
       </div>
 
@@ -117,7 +117,7 @@ async function Listings({ locale, t, searchParams }: { locale: Locale; t: Messag
           )}
         </div>
       ) : (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
           {items.map((item, i) => <ListingCard key={item.id} item={item} index={i} locale={locale} t={t} />)}
         </div>
       )}
@@ -127,9 +127,9 @@ async function Listings({ locale, t, searchParams }: { locale: Locale; t: Messag
 
 function ListingsSkeleton() {
   return (
-    <div className="mt-2 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
+    <div className="mt-2 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4" aria-hidden>
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="h-72 animate-pulse rounded-[1.75rem] bg-sunken" />
+        <div key={i} className="h-64 animate-pulse rounded-[1.25rem] bg-sunken" />
       ))}
     </div>
   );

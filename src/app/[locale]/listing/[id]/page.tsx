@@ -9,6 +9,7 @@ import { auth } from "@/lib/auth";
 import { getExistingConversationId, MAX_MESSAGE_LENGTH } from "@/lib/queries/messages";
 import { startConversation } from "@/app/[locale]/messages/actions";
 import { formatPrice, stripDemoPrefix } from "@/components/listing-card";
+import { PageShell } from "@/components/page-shell";
 import { PhotoGallery } from "@/components/photo-gallery";
 import { artKindFor, ProductArt } from "@/components/product-art";
 import { intlLocale, isLocale, type Locale } from "@/lib/i18n/config";
@@ -18,11 +19,11 @@ import { getListing } from "@/lib/queries/listings";
 export default function ListingPage({ params }: PageProps<"/[locale]/listing/[id]">) {
   // `id` is not known at build time, so reading params must happen behind Suspense.
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-      <Suspense fallback={<div className="mt-12 h-[28rem] animate-pulse rounded-[2rem] bg-sunken" aria-hidden />}>
+    <PageShell width="wide" className="sm:py-10">
+      <Suspense fallback={<div className="h-[28rem] animate-pulse rounded-[2rem] bg-sunken" aria-hidden />}>
         <ListingContent params={params} />
       </Suspense>
-    </div>
+    </PageShell>
   );
 }
 
@@ -87,7 +88,9 @@ async function Detail({ id, locale, t }: { id: string; locale: Locale; t: Messag
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3">
             <dt className="text-xs font-bold uppercase tracking-wide opacity-70">{t.seller}</dt>
-            <dd className="text-lg font-bold">{item.sellerName}</dd>
+            <dd className="text-lg font-bold">
+              <Link href={`/${locale}/u/${item.sellerId}`} className="underline underline-offset-4 hover:no-underline">{item.sellerName}</Link>
+            </dd>
           </div>
         </dl>
 

@@ -33,7 +33,7 @@ export function Header({ locale }: { locale: Locale }) {
             <LanguageSwitch locale={locale} label={t.language} />
           </Suspense>
           <ThemeIconButton labels={{ light: t.themeLight, dark: t.themeDark }} />
-          <AuthMenu locale={locale} labels={{ login: t.login, register: t.register, logout: t.logout, messages: t.messagesNav, equipment: t.equipmentNav }} />
+          <AuthMenu locale={locale} labels={{ login: t.login, register: t.register, logout: t.logout, messages: t.messagesNav, equipment: t.equipmentNav, profile: t.navProfile, account: t.navAccount }} />
           <Link href={`/${locale}/sell`} className={cn(buttonVariants({ size: "sm" }), "hidden sm:inline-flex")}>
             {t.publish}
           </Link>

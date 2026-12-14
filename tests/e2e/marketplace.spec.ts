@@ -74,14 +74,14 @@ test("seller lists gear with a photo, buyer messages, outsider is locked out", a
   const threadUrl = buyer.page.url();
 
   await seller.page.goto("/en/messages");
-  await expect(seller.page.getByText("1 new")).toBeVisible();
+  await expect(seller.page.getByRole("link", { name: /Buyer/ })).toContainText("1");
   await seller.page.getByRole("link", { name: /Buyer/ }).click();
-  await seller.page.getByPlaceholder("Write a reply").fill("Yes, it is!");
-  await seller.page.getByRole("button", { name: "Send" }).click();
-  await expect(seller.page.getByText("Yes, it is!")).toBeVisible();
+  await seller.page.getByPlaceholder("Write a message…").fill("Yes, it is!");
+  await seller.page.getByPlaceholder("Write a message…").press("Enter");
+  await expect(seller.page.locator("p", { hasText: "Yes, it is!" })).toBeVisible();
 
   await buyer.page.goto(threadUrl);
-  await expect(buyer.page.getByText("Yes, it is!")).toBeVisible();
+  await expect(buyer.page.locator("p", { hasText: "Yes, it is!" })).toBeVisible();
 
   await outsider.page.goto(threadUrl);
   await expect(outsider.page.getByText("Is this still available?")).toHaveCount(0);
@@ -120,4 +120,41 @@ test("owner logs history, reports theft, serial check flags it", async ({ browse
   await expect(page.getByText("Owner")).toHaveCount(0);
 
   await owner.context.close();
+});
+
+test("profile: edit details, avatar, public page keeps private data hidden, password change", async ({ browser }) => {
+  const user = await registerUser(browser, "Profiler");
+  const { page } = user;
+  await page.goto("/en/profile");
+  await page.getByLabel("Nickname").fill("Lens Fan");
+  await page.getByLabel("A few words about you").fill("I shoot film on weekends.");
+  await page.getByLabel("City").fill("Heraklion");
+  await page.getByLabel("Date of birth").fill("1999-05-17");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved.")).toBeVisible();
+
+  await page.locator('input[name="avatar"]').setInputFiles({ name: "me.jpg", mimeType: "image/jpeg", buffer: await testPhoto("#e63946") });
+  await expect(page.locator('img[src^="/api/images/"]').first()).toBeVisible();
+
+  await page.getByRole("link", { name: "View public profile" }).click();
+  await expect(page.getByRole("heading", { name: "Lens Fan" })).toBeVisible();
+  await expect(page.getByText("Heraklion")).toBeVisible();
+  await expect(page.locator("p", { hasText: "I shoot film on weekends." })).toBeVisible();
+  await expect(page.getByText("1999")).toHaveCount(0); // date of birth is private
+  await expect(page.getByText(user.email)).toHaveCount(0);
+
+  await page.goto("/en/profile");
+  await page.getByLabel("Current password").fill("not-the-password-123");
+  await page.getByLabel("New password (at least 8 characters)").fill("Brand-new-Pass-77");
+  await page.getByLabel("Confirm new password").fill("Brand-new-Pass-77");
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(page.getByText("The current password is not correct.")).toBeVisible();
+
+  await page.getByLabel("Current password").fill(user.password);
+  await page.getByLabel("New password (at least 8 characters)").fill("Brand-new-Pass-77");
+  await page.getByLabel("Confirm new password").fill("Brand-new-Pass-77");
+  await page.getByRole("button", { name: "Change password" }).click();
+  await expect(page.getByText("Password changed.")).toBeVisible();
+
+  await user.context.close();
 });

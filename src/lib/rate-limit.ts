@@ -11,6 +11,8 @@ export const limits = {
   theft: { max: 5, windowMs: 3_600_000 },
   tracking: { max: 30, windowMs: 60_000 },
   serialLookup: { max: 30, windowMs: 60_000 },
+  profile: { max: 20, windowMs: 60_000 },
+  password: { max: 5, windowMs: 15 * 60_000 },
 } satisfies Record<string, Limit>;
 
 export function isRateLimited(key: string, { max, windowMs }: Limit, now = Date.now()): boolean {

@@ -1,26 +1,27 @@
 import { ArrowLeft } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { AutoRefresh } from "@/components/auto-refresh";
-import { MessageForm } from "@/components/message-form";
+import { Avatar } from "@/components/avatar";
+import { ChatComposer } from "@/components/chat-composer";
 import { stripDemoPrefix } from "@/components/listing-card";
+import { ThreadBody } from "@/components/thread-body";
 import { buttonVariants } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
-import { intlLocale, isLocale, type Locale } from "@/lib/i18n/config";
+import { isLocale, type Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 import { getThread, MAX_MESSAGE_LENGTH } from "@/lib/queries/messages";
-import { cn } from "@/lib/utils";
+import { imageUrl } from "@/lib/storage-url";
 import { sendMessage } from "../actions";
 
 export default function ThreadPage({ params }: PageProps<"/[locale]/messages/[id]">) {
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-12">
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-[1.75rem] bg-sunken" aria-hidden />}>
-        <ThreadContent params={params} />
-      </Suspense>
-    </div>
+    <Suspense fallback={<div className="h-full animate-pulse bg-sunken" aria-hidden />}>
+      <ThreadContent params={params} />
+    </Suspense>
   );
 }
 
@@ -31,7 +32,7 @@ async function ThreadContent({ params }: { params: PageProps<"/[locale]/messages
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session) {
     return (
-      <div className="rounded-[1.75rem] bg-tint-sun p-6">
+      <div className="p-6">
         <p className="text-lg font-bold">{t.inboxLogin}</p>
         <Link href={`/${locale}/login`} className={`${buttonVariants()} mt-4`}>{t.login}</Link>
       </div>
@@ -44,53 +45,41 @@ async function ThreadContent({ params }: { params: PageProps<"/[locale]/messages
 
 function Thread({ locale, id, thread }: { locale: Locale; id: string; thread: NonNullable<Awaited<ReturnType<typeof getThread>>> }) {
   const t = getMessages(locale);
-  const timeFormat = new Intl.DateTimeFormat(intlLocale[locale], { dateStyle: "medium", timeStyle: "short" });
+  const listingName = stripDemoPrefix(thread.listingName);
   return (
     <>
-      <Link href={`/${locale}/messages`} className="inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-bold hover:bg-ink/10">
-        <ArrowLeft className="size-4" aria-hidden />
-        {t.backToInbox}
-      </Link>
-      <header className="mt-2">
-        <h1 className="font-display text-3xl font-extrabold tracking-[-0.04em]">{thread.otherName}</h1>
-        <p className="mt-1 text-sm">
-          {t.aboutListing}:{" "}
-          <Link href={`/${locale}/listing/${thread.listingId}`} className="font-bold underline underline-offset-4">
-            {stripDemoPrefix(thread.listingName)}
-          </Link>
-        </p>
+      <header className="flex items-center gap-3 border-b border-ink/10 px-3 py-3 sm:px-5">
+        <Link href={`/${locale}/messages`} aria-label={t.chatBack} className="grid size-10 place-items-center rounded-full hover:bg-ink/10 md:hidden">
+          <ArrowLeft className="size-5" aria-hidden />
+        </Link>
+        <Link href={`/${locale}/u/${thread.otherId}`} className="flex min-w-0 items-center gap-3 rounded-2xl pr-2 hover:opacity-80">
+          <Avatar name={thread.otherName} avatarKey={thread.otherAvatarKey} size="md" />
+          <span className="truncate text-lg font-extrabold tracking-tight">{thread.otherName}</span>
+        </Link>
+        <Link
+          href={`/${locale}/listing/${thread.listingId}`}
+          className="ml-auto flex min-w-0 max-w-[45%] items-center gap-2 rounded-full bg-tint-sun py-1 pl-1 pr-3 text-sm font-bold hover:opacity-80"
+        >
+          {thread.listingCover && (
+            <Image src={imageUrl(thread.listingCover, "thumb")} alt="" width={32} height={32} unoptimized className="size-8 shrink-0 rounded-full object-cover" />
+          )}
+          <span className="truncate">{listingName}</span>
+        </Link>
       </header>
 
-      <ol className="mt-6 flex flex-col gap-3" aria-live="polite">
-        {thread.messages.map((m) => (
-          <li key={m.id} className={cn("flex flex-col", m.mine ? "items-end" : "items-start")}>
-            <p
-              className={cn(
-                "max-w-[85%] whitespace-pre-line break-words rounded-[1.5rem] px-4 py-2.5",
-                m.mine ? "rounded-br-md bg-ink text-paper" : "rounded-bl-md bg-tint-sky",
-              )}
-            >
-              {m.body}
-            </p>
-            <time className="mt-1 px-2 text-xs tabular-nums opacity-60" dateTime={m.createdAt.toISOString()}>
-              {timeFormat.format(m.createdAt)}
-            </time>
-          </li>
-        ))}
-      </ol>
+      <ThreadBody
+        locale={locale}
+        messages={thread.messages.map((m) => ({ id: m.id, body: m.body, createdAt: m.createdAt.toISOString(), mine: m.mine, seen: m.readAt !== null }))}
+        labels={{ today: t.chatToday, yesterday: t.chatYesterday, seen: t.chatSeen }}
+      />
 
-      <div className="mt-8">
-        <MessageForm
-          action={sendMessage}
-          locale={locale}
-          targetId={id}
-          placeholder={t.replyPlaceholder}
-          submitLabel={t.contactSend}
-          errorLabel={t.messageInvalid}
-          rateLabel={t.tooMany}
-          maxLength={MAX_MESSAGE_LENGTH}
-        />
-      </div>
+      <ChatComposer
+        action={sendMessage}
+        locale={locale}
+        conversationId={id}
+        maxLength={MAX_MESSAGE_LENGTH}
+        labels={{ placeholder: t.chatWrite, send: t.chatSendLabel, invalid: t.messageInvalid, rate: t.tooMany }}
+      />
       <AutoRefresh />
     </>
   );

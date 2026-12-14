@@ -1,0 +1,88 @@
+"use client";
+import { Fragment, useEffect, useLayoutEffect, useRef } from "react";
+import { dayKey, formatClock, formatDayLabel } from "@/lib/chat-time";
+import { cn } from "@/lib/utils";
+
+export type ThreadMessage = { id: string; body: string; createdAt: string; mine: boolean; seen: boolean };
+
+type Props = { locale: string; messages: ThreadMessage[]; labels: { today: string; yesterday: string; seen: string } };
+
+const NEAR_BOTTOM_PX = 160;
+
+export function ThreadBody({ locale, messages, labels }: Props) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const lastCount = useRef(0);
+  const now = new Date();
+
+  // First paint jumps to the newest message; later ones scroll only if the reader was already at the bottom
+  // or wrote the message themselves, so reading older messages is never interrupted.
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const firstPaint = lastCount.current === 0;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
+    const newest = messages[messages.length - 1];
+    if (firstPaint || nearBottom || newest?.mine) el.scrollTo({ top: el.scrollHeight, behavior: firstPaint ? "auto" : "smooth" });
+    lastCount.current = messages.length;
+  }, [messages]);
+
+  // Late layout changes (fonts, the mobile keyboard) must not leave the newest message off screen.
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX) el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const lastMineIndex = messages.map((m) => m.mine).lastIndexOf(true);
+
+  return (
+    <div ref={scroller} className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6" tabIndex={0} aria-label="Messages">
+      <ol className="flex flex-col" aria-live="polite">
+        {messages.map((m, i) => {
+          const date = new Date(m.createdAt);
+          const prev = messages[i - 1];
+          const next = messages[i + 1];
+          const newDay = !prev || dayKey(new Date(prev.createdAt)) !== dayKey(date);
+          const startsGroup = newDay || prev.mine !== m.mine;
+          const endsGroup = !next || next.mine !== m.mine || dayKey(new Date(next.createdAt)) !== dayKey(date);
+          return (
+            <Fragment key={m.id}>
+              {newDay && (
+                <li className="my-4 flex justify-center first:mt-0" aria-hidden>
+                  <span suppressHydrationWarning className="rounded-full bg-sunken px-3 py-1 text-xs font-bold opacity-80">
+                    {formatDayLabel(date, locale, now, labels)}
+                  </span>
+                </li>
+              )}
+              <li className={cn("flex flex-col", m.mine ? "items-end" : "items-start", startsGroup ? "mt-3 first:mt-0" : "mt-0.5")}>
+                <p
+                  className={cn(
+                    "max-w-[82%] whitespace-pre-line break-words px-4 py-2 text-[0.95rem] leading-snug",
+                    m.mine ? "bg-ink text-paper" : "bg-tint-sky",
+                    "rounded-[1.4rem]",
+                    // Inside a run of messages from one person the corners facing their side square off, like Messenger.
+                    m.mine
+                      ? [!startsGroup && "rounded-tr-md", !endsGroup && "rounded-br-md"]
+                      : [!startsGroup && "rounded-tl-md", !endsGroup && "rounded-bl-md"],
+                  )}
+                >
+                  {m.body}
+                </p>
+                {(endsGroup || i === lastMineIndex) && (
+                  <span suppressHydrationWarning className="mt-1 flex gap-2 px-2 text-xs tabular-nums opacity-60">
+                    <time dateTime={m.createdAt}>{formatClock(date, locale)}</time>
+                    {m.mine && i === lastMineIndex && m.seen && <span>· {labels.seen}</span>}
+                  </span>
+                )}
+              </li>
+            </Fragment>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}

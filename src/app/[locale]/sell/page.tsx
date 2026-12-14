@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageShell } from "@/components/page-shell";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -14,13 +15,11 @@ export default async function SellPage({ params }: PageProps<"/[locale]/sell">) 
   if (!isLocale(locale)) notFound();
   const t = getMessages(locale);
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-10 sm:py-14">
-      <h1 className="font-display text-4xl font-extrabold tracking-[-0.04em]">{t.sellTitle}</h1>
-      <p className="mt-2 text-lg">{t.sellText}</p>
+    <PageShell width="form" title={t.sellTitle} subtitle={t.sellText}>
       <Suspense fallback={<div className="mt-8 h-96 animate-pulse rounded-[1.75rem] bg-sunken" aria-hidden />}>
         <SellContent locale={locale} />
       </Suspense>
-    </div>
+    </PageShell>
   );
 }
 

@@ -21,3 +21,17 @@ export async function processImage(input: Buffer): Promise<ProcessedImage | null
     return null;
   }
 }
+
+const AVATAR_SIZE = 320;
+
+// Square, centred crop; EXIF stripped like every other upload.
+export async function processAvatar(input: Buffer): Promise<Buffer | null> {
+  try {
+    const base = sharp(input, { limitInputPixels: 60_000_000 });
+    const { format } = await base.metadata();
+    if (!format || !allowedFormats.has(format)) return null;
+    return await base.rotate().resize(AVATAR_SIZE, AVATAR_SIZE, { fit: "cover" }).webp({ quality: 82 }).toBuffer();
+  } catch {
+    return null;
+  }
+}

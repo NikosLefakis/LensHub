@@ -9,11 +9,13 @@ export async function registerUser(browser: Browser, name: string) {
   const page = await context.newPage();
   await page.goto("/en/register");
   await page.getByLabel("Name").fill(name);
-  await page.getByLabel("Email").fill(`e2e-${name.toLowerCase()}-${uniqueId()}@lenshub.local`);
-  await page.getByLabel("Password").fill(`E2e-${uniqueId()}-Zz9`);
+  const email = `e2e-${name.toLowerCase()}-${uniqueId()}@lenshub.local`;
+  const password = `E2e-${uniqueId()}-Zz9`;
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Create account" }).last().click();
   await page.waitForURL("/en");
-  return { context, page };
+  return { context, page, email, password };
 }
 
 export const testPhoto = (color: string) =>

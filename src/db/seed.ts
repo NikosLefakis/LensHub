@@ -85,6 +85,28 @@ async function seedDemoLogin() {
     .onConflictDoNothing();
 }
 
+// A short buyer/seller chat so the messenger has something to show out of the box.
+async function seedDemoConversation() {
+  const [row] = await db
+    .select({ listingId: schema.listing.id })
+    .from(schema.listing)
+    .innerJoin(schema.equipment, eq(schema.listing.equipmentId, schema.equipment.id))
+    .where(eq(schema.equipment.serialNumber, "DEMO-0002"));
+  if (!row) return;
+  const [existing] = await db.select({ id: schema.conversation.id }).from(schema.conversation).where(eq(schema.conversation.listingId, row.listingId));
+  if (existing) return;
+  const [chat] = await db.insert(schema.conversation).values({ listingId: row.listingId, buyerId: demoLogin.id, sellerId: "demo-seller" }).returning();
+  const ago = (hours: number) => new Date(Date.now() - hours * 3_600_000);
+  const lines = [
+    { from: demoLogin.id, body: "Γεια σου! Είναι ακόμα διαθέσιμος ο φακός 50mm;", at: ago(27) },
+    { from: "demo-seller", body: "Γεια! Ναι, είναι διαθέσιμος και σε άριστη κατάσταση.", at: ago(26.5) },
+    { from: "demo-seller", body: "Αν θες, μπορούμε να τον δούμε από κοντά.", at: ago(26.4) },
+    { from: demoLogin.id, body: "Τέλεια. Μπορώ να περάσω αύριο το απόγευμα;", at: ago(3) },
+    { from: "demo-seller", body: "Φυσικά, στις 18:00 στο κέντρο της Αθήνας.", at: ago(2.5) },
+  ];
+  await db.insert(schema.message).values(lines.map((l) => ({ conversationId: chat.id, senderId: l.from, body: l.body, createdAt: l.at, readAt: l.from === demoLogin.id ? l.at : null })));
+}
+
 async function main() {
   await db.insert(schema.category).values(categories.map((name) => ({ name, slug: slugify(name) }))).onConflictDoNothing();
   await db.insert(schema.user)
@@ -131,6 +153,7 @@ async function main() {
       }
     }
   }
+  await seedDemoConversation();
   console.log(`Seed complete: ${created} new listings, ${photos} new photos`);
   await sql.end();
 }

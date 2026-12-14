@@ -5,7 +5,7 @@ import { expandTerm, searchWords, SQL_FOLD_FROM, SQL_FOLD_TO } from "@/lib/searc
 export const listingTypes = ["sale", "rent", "trade"] as const;
 export type ListingType = (typeof listingTypes)[number];
 
-export type ListingFilters = { q?: string; type?: ListingType; category?: string };
+export type ListingFilters = { q?: string; type?: ListingType; category?: string; sellerId?: string };
 
 export async function getCategories() {
   return db.select().from(schema.category).orderBy(schema.category.name);
@@ -27,7 +27,7 @@ function searchConditions(q?: string) {
   );
 }
 
-export async function getListings({ q, type, category }: ListingFilters) {
+export async function getListings({ q, type, category, sellerId }: ListingFilters) {
   const { listing, equipment, equipmentImage, category: cat, user } = schema;
   return db
     .select({
@@ -52,6 +52,7 @@ export async function getListings({ q, type, category }: ListingFilters) {
         eq(listing.status, "active"),
         type ? eq(listing.type, type) : undefined,
         category ? eq(cat.slug, category) : undefined,
+        sellerId ? eq(equipment.ownerId, sellerId) : undefined,
         ...searchConditions(q),
       ),
     )

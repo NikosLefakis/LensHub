@@ -22,41 +22,42 @@ export function formatPrice(item: Pick<Item, "type" | "priceCents">, locale: Loc
   return item.type === "rent" ? `${amount} ${t.perDay}` : amount;
 }
 
+// Wolt-style tile: photo on top with a round action button, then name, price and a quiet detail line.
 export function ListingCard({ item, index, locale, t }: { item: Item; index: number; locale: Locale; t: Messages }) {
   const isDemo = item.name.startsWith("DEMO ");
   return (
     <Link
       href={`/${locale}/listing/${item.id}`}
-      className={`group flex flex-col gap-3.5 rounded-[1.75rem] p-4 transition-transform duration-500 ease-spring hover:-translate-y-1.5 ${tints[index % tints.length]}`}
+      className="group flex flex-col overflow-hidden rounded-[1.25rem] bg-surface shadow-[0_0_0_1px_var(--color-line)] transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-12px_rgba(35,31,32,0.35),0_0_0_1px_var(--color-line)]"
     >
-      <div className="relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[1.25rem]">
+      <div className={`relative grid aspect-[4/3] place-items-center overflow-hidden ${tints[index % tints.length]}`}>
         {item.coverKey ? (
           <Image
             src={imageUrl(item.coverKey, "thumb")}
             alt=""
             fill
             unoptimized
-            sizes="(min-width: 1024px) 360px, (min-width: 640px) 45vw, 100vw"
-            className="object-cover transition-transform duration-500 ease-spring group-hover:scale-105"
+            sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 100vw"
+            className="object-cover transition-transform duration-500 ease-spring group-hover:scale-[1.04]"
           />
         ) : (
-          <ProductArt
-            kind={artKindFor(item.categorySlug, item.name)}
-            className="w-[70%] transition-transform duration-500 ease-spring group-hover:scale-105"
-          />
+          <ProductArt kind={artKindFor(item.categorySlug, item.name)} className="w-[62%] transition-transform duration-500 ease-spring group-hover:scale-105" />
         )}
-      </div>
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-xs font-bold uppercase tracking-wide opacity-70">
-            {t[item.type]} · {item.categoryName}
-            {isDemo && ` · ${t.demoBadge}`}
-          </p>
-          <h3 className="mt-0.5 text-xl font-extrabold leading-tight tracking-tight">{stripDemoPrefix(item.name)}</h3>
-        </div>
-        <span className="shrink-0 rounded-full bg-ink px-3.5 py-2 text-sm font-extrabold text-paper">
-          {formatPrice(item, locale, t)}
+        <span className="absolute left-3 top-3 rounded-full bg-surface/95 px-2.5 py-1 text-xs font-extrabold shadow-sm">{t[item.type]}</span>
+        <span
+          aria-hidden
+          className="absolute bottom-3 right-3 grid size-9 place-items-center rounded-full bg-surface text-lg font-extrabold shadow-md transition-colors duration-300 group-hover:bg-accent group-hover:text-on-accent"
+        >
+          →
         </span>
+      </div>
+      <div className="flex flex-1 flex-col gap-1 p-3.5">
+        <h3 className="line-clamp-2 text-[1.05rem] font-extrabold leading-snug tracking-tight">{stripDemoPrefix(item.name)}</h3>
+        <p className="text-[1.05rem] font-extrabold tabular-nums">{formatPrice(item, locale, t)}</p>
+        <p className="mt-auto pt-1 text-sm opacity-65">
+          {item.categoryName}
+          {isDemo && ` · ${t.demoBadge}`}
+        </p>
       </div>
     </Link>
   );

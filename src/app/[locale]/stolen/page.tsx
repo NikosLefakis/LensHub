@@ -1,4 +1,5 @@
 import { io } from "next/cache";
+import { PageShell } from "@/components/page-shell";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -13,9 +14,7 @@ export default async function StolenPage({ params, searchParams }: PageProps<"/[
   if (!isLocale(locale)) notFound();
   const t = getMessages(locale);
   return (
-    <div className="mx-auto w-full max-w-xl px-4 py-10 sm:py-14">
-      <h1 className="font-display text-4xl font-extrabold tracking-[-0.04em]">{t.stolenTitle}</h1>
-      <p className="mt-2 text-lg">{t.stolenText}</p>
+    <PageShell width="form" title={t.stolenTitle} subtitle={t.stolenText}>
       <form className="mt-6 flex gap-2" role="search">
         <input
           name="serial"
@@ -31,7 +30,7 @@ export default async function StolenPage({ params, searchParams }: PageProps<"/[
       <Suspense fallback={null}>
         <Result locale={locale} searchParams={searchParams} />
       </Suspense>
-    </div>
+    </PageShell>
   );
 }
 

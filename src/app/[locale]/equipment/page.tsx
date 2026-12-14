@@ -1,4 +1,5 @@
 import { Trash2 } from "lucide-react";
+import { PageShell } from "@/components/page-shell";
 import Link from "next/link";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
@@ -18,13 +19,11 @@ export default async function EquipmentPage({ params }: PageProps<"/[locale]/equ
   if (!isLocale(locale)) notFound();
   const t = getMessages(locale);
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:py-14">
-      <h1 className="font-display text-4xl font-extrabold tracking-[-0.04em]">{t.equipmentTitle}</h1>
-      <p className="mt-2 text-lg">{t.equipmentText}</p>
+    <PageShell width="content" title={t.equipmentTitle} subtitle={t.equipmentText}>
       <Suspense fallback={<div className="mt-8 h-64 animate-pulse rounded-[1.75rem] bg-sunken" aria-hidden />}>
         <EquipmentContent locale={locale} />
       </Suspense>
-    </div>
+    </PageShell>
   );
 }
 

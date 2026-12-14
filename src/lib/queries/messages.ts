@@ -54,7 +54,9 @@ export async function getInbox(userId: string) {
     .select({
       id: conversation.id,
       listingName: equipment.name,
-      otherName: other.name,
+      otherName: sql<string>`coalesce(nullif(${other.nickname}, ''), ${other.name})`,
+      otherAvatarKey: other.avatarKey,
+      lastMine: sql<boolean>`coalesce((select m.sender_id = ${userId} from message m where m.conversation_id = ${conversation.id} order by m.created_at desc limit 1), false)`,
       lastBody: sql<string | null>`(select body from message m where m.conversation_id = ${conversation.id} order by m.created_at desc limit 1)`,
       lastAt: sql<Date | null>`(select max(created_at) from message m where m.conversation_id = ${conversation.id})`,
       unread: sql<number>`(select count(*)::int from message m where m.conversation_id = ${conversation.id} and m.sender_id <> ${userId} and m.read_at is null)`,
@@ -74,7 +76,10 @@ export async function getThread(conversationId: string, userId: string) {
     .select({
       listingId: listing.id,
       listingName: equipment.name,
-      otherName: other.name,
+      listingCover: sql<string | null>`(select storage_key from equipment_image ei where ei.equipment_id = ${equipment.id} and ei.position = 0)`,
+      otherId: other.id,
+      otherName: sql<string>`coalesce(nullif(${other.nickname}, ''), ${other.name})`,
+      otherAvatarKey: other.avatarKey,
     })
     .from(conversation)
     .innerJoin(listing, eq(conversation.listingId, listing.id))
@@ -82,7 +87,7 @@ export async function getThread(conversationId: string, userId: string) {
     .innerJoin(other, sql`${other.id} = case when ${conversation.buyerId} = ${userId} then ${conversation.sellerId} else ${conversation.buyerId} end`)
     .where(eq(conversation.id, conversationId));
   const messages = await db
-    .select({ id: message.id, body: message.body, createdAt: message.createdAt, mine: sql<boolean>`${message.senderId} = ${userId}` })
+    .select({ id: message.id, body: message.body, createdAt: message.createdAt, readAt: message.readAt, mine: sql<boolean>`${message.senderId} = ${userId}` })
     .from(message)
     .where(eq(message.conversationId, conversationId))
     .orderBy(asc(message.createdAt));
