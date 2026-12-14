@@ -28,7 +28,8 @@ export function ListingCard({ item, index, locale, t }: { item: Item; index: num
   return (
     <Link
       href={`/${locale}/listing/${item.id}`}
-      className="group flex flex-col overflow-hidden rounded-[1.25rem] bg-surface shadow-[0_0_0_1px_var(--color-line)] transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-12px_rgba(35,31,32,0.35),0_0_0_1px_var(--color-line)]"
+      style={{ "--i": Math.min(index, 8) } as React.CSSProperties}
+      className="anim-rise group flex flex-col overflow-hidden rounded-[1.25rem] bg-surface shadow-[0_0_0_1px_var(--color-line)] transition-[transform,box-shadow] duration-300 ease-spring hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-12px_rgba(35,31,32,0.35),0_0_0_1px_var(--color-line)]"
     >
       <div className={`relative grid aspect-[4/3] place-items-center overflow-hidden ${tints[index % tints.length]}`}>
         {item.coverKey ? (

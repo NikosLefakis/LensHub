@@ -58,7 +58,7 @@ export function ThreadBody({ locale, messages, labels }: Props) {
                   </span>
                 </li>
               )}
-              <li className={cn("flex flex-col", m.mine ? "items-end" : "items-start", startsGroup ? "mt-3 first:mt-0" : "mt-0.5")}>
+              <li className={cn("anim-pop flex flex-col", m.mine ? "items-end origin-bottom-right" : "items-start origin-bottom-left", startsGroup ? "mt-3 first:mt-0" : "mt-0.5")}>
                 <p
                   className={cn(
                     "max-w-[82%] whitespace-pre-line break-words px-4 py-2 text-[0.95rem] leading-snug",

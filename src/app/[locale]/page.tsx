@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { HeroCarousel } from "@/components/hero-carousel";
 import { ListingCard } from "@/components/listing-card";
 import { LiveSearch } from "@/components/live-search";
 import { buttonVariants } from "@/components/ui/button";
@@ -20,27 +21,32 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
   return (
     <>
       <section className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="grid items-center gap-6 overflow-hidden rounded-[2.25rem] bg-accent p-7 text-on-accent sm:p-12 lg:grid-cols-[1.3fr_1fr] lg:p-16">
-          <div>
-            <h1 className="font-display text-[clamp(2.25rem,5vw,4.25rem)] font-extrabold leading-[1.08] tracking-[-0.05em]">
-              {t.heroParts[0]}
-              <span className="rounded-[0.14em] bg-ink px-[0.12em] text-accent">{t.heroParts[1]}</span>
-              {t.heroParts[2]}
-            </h1>
-            <p className="mt-5 max-w-[38ch] text-lg font-medium">{t.heroLead}</p>
-            <Suspense fallback={<div className="mt-7 h-14" />}>
-              <SearchBar locale={locale} t={t} searchParams={searchParams as SearchParams} />
-            </Suspense>
-          </div>
-          <Image
-            src="/brand/mark-color.svg"
-            alt=""
-            width={320}
-            height={320}
-            priority
-            className="ml-auto hidden w-full max-w-xs -rotate-6 lg:block"
-          />
-        </div>
+        <HeroCarousel
+          slideLabel={t.heroSlideLabel}
+          slides={[
+            <HeroSlide key="search" tone="bg-accent">
+              <h1 className="font-display text-[clamp(1.75rem,3.6vw,2.9rem)] font-extrabold leading-[1.1] tracking-[-0.04em]">
+                {t.heroParts[0]}
+                <span className="rounded-[0.14em] bg-ink px-[0.12em] text-accent">{t.heroParts[1]}</span>
+                {t.heroParts[2]}
+              </h1>
+              <p className="mt-3 max-w-[44ch] font-medium">{t.heroLead}</p>
+              <Suspense fallback={<div className="mt-5 h-14" />}>
+                <SearchBar locale={locale} t={t} searchParams={searchParams as SearchParams} />
+              </Suspense>
+            </HeroSlide>,
+            <HeroSlide key="serial" tone="bg-tint-mint">
+              <h2 className="font-display text-[clamp(1.75rem,3.6vw,2.9rem)] font-extrabold leading-[1.1] tracking-[-0.04em]">{t.heroSerialTitle}</h2>
+              <p className="mt-3 max-w-[44ch] font-medium">{t.heroSerialText}</p>
+              <Link href={`/${locale}/stolen`} className={cn(buttonVariants(), "mt-5")}>{t.heroSerialCta}</Link>
+            </HeroSlide>,
+            <HeroSlide key="sell" tone="bg-tint-sky">
+              <h2 className="font-display text-[clamp(1.75rem,3.6vw,2.9rem)] font-extrabold leading-[1.1] tracking-[-0.04em]">{t.heroSellTitle}</h2>
+              <p className="mt-3 max-w-[44ch] font-medium">{t.heroSellText}</p>
+              <Link href={`/${locale}/sell`} className={cn(buttonVariants(), "mt-5")}>{t.heroSellCta}</Link>
+            </HeroSlide>,
+          ]}
+        />
       </section>
       <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <Suspense fallback={<ListingsSkeleton />}>
@@ -48,6 +54,15 @@ export default async function HomePage({ params, searchParams }: PageProps<"/[lo
         </Suspense>
       </section>
     </>
+  );
+}
+
+function HeroSlide({ tone, children }: { tone: string; children: React.ReactNode }) {
+  return (
+    <div className={cn("grid min-h-[17rem] items-center gap-6 p-6 text-on-accent sm:p-9 lg:grid-cols-[1.4fr_1fr]", tone)}>
+      <div className="anim-rise">{children}</div>
+      <Image src="/brand/mark-color.svg" alt="" width={160} height={160} className="ml-auto hidden w-full max-w-[9rem] -rotate-6 lg:block" />
+    </div>
   );
 }
 

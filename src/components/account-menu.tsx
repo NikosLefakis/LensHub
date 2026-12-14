@@ -46,7 +46,7 @@ export function AccountMenu({ locale, labels }: { locale: string; labels: Labels
       <Link href={`/${locale}/messages`} className={iconButton} aria-label={unread ? `${labels.messages} (${unread})` : labels.messages} title={labels.messages}>
         <MessageCircle className="size-5" aria-hidden />
         {unread > 0 && (
-          <span className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-extrabold leading-4 text-paper">
+          <span className="anim-badge absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-extrabold leading-4 text-paper">
             {unread > 9 ? "9+" : unread}
           </span>
         )}
@@ -65,7 +65,7 @@ export function AccountMenu({ locale, labels }: { locale: string; labels: Labels
           <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} aria-hidden />
         </button>
         {open && (
-          <div role="menu" className="absolute right-0 top-12 z-50 w-60 rounded-2xl bg-surface p-2 shadow-[0_12px_40px_-8px_rgba(35,31,32,0.35)] ring-1 ring-ink/10">
+          <div role="menu" className="anim-pop absolute right-0 top-12 z-50 w-60 rounded-2xl bg-surface p-2 shadow-[0_12px_40px_-8px_rgba(35,31,32,0.35)] ring-1 ring-ink/10">
             <p className="truncate px-3 pb-2 pt-1 text-sm font-extrabold opacity-70">{me?.name}</p>
             <Link role="menuitem" href={`/${locale}/profile`} onClick={close} className={menuItem}><UserRound className="size-4" aria-hidden />{labels.profile}</Link>
             <Link role="menuitem" href={`/${locale}/equipment`} onClick={close} className={menuItem}><Camera className="size-4" aria-hidden />{labels.equipment}</Link>
