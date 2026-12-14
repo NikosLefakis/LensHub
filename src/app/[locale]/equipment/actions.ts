@@ -7,6 +7,7 @@ import { db, schema } from "@/db";
 import { auth } from "@/lib/auth";
 import { isLocale } from "@/lib/i18n/config";
 import { ownsEntry, ownsEquipment } from "@/lib/queries/equipment";
+import { clearTheftFlag, reportTheft } from "@/lib/queries/theft";
 
 export type EntryState = { error: "auth" | "invalid" } | { saved: number } | null;
 
@@ -45,5 +46,33 @@ export async function deleteTrackingEntry(formData: FormData) {
   const session = await auth.api.getSession({ headers: await headers() });
   if (!session || !(await ownsEntry(entryId.data, session.user.id))) return;
   await db.delete(schema.trackingEntry).where(eq(schema.trackingEntry.id, entryId.data));
+  revalidatePath(`/${locale}/equipment`);
+}
+
+const theftSchema = z.object({
+  equipmentId: z.uuid(),
+  location: z.string().trim().min(5).max(200),
+  description: z.string().trim().min(5).max(2000),
+});
+
+export async function reportTheftAction(_prev: EntryState, formData: FormData): Promise<EntryState> {
+  const locale = String(formData.get("locale"));
+  if (!isLocale(locale)) return { error: "invalid" };
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session) return { error: "auth" };
+  const parsed = theftSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success || !(await ownsEquipment(parsed.data.equipmentId, session.user.id))) return { error: "invalid" };
+  await reportTheft(parsed.data.equipmentId, session.user.id, parsed.data.location, parsed.data.description);
+  revalidatePath(`/${locale}`, "layout");
+  return { saved: Date.now() };
+}
+
+export async function clearTheftAction(formData: FormData) {
+  const locale = String(formData.get("locale"));
+  const id = z.uuid().safeParse(formData.get("equipmentId"));
+  if (!isLocale(locale) || !id.success) return;
+  const session = await auth.api.getSession({ headers: await headers() });
+  if (!session || !(await ownsEquipment(id.data, session.user.id))) return;
+  await clearTheftFlag(id.data);
   revalidatePath(`/${locale}/equipment`);
 }

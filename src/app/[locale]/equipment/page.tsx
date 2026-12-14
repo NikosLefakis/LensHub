@@ -4,13 +4,14 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { stripDemoPrefix } from "@/components/listing-card";
+import { TheftForm } from "@/components/theft-form";
 import { TrackingForm } from "@/components/tracking-form";
 import { buttonVariants } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
 import { intlLocale, isLocale, type Locale } from "@/lib/i18n/config";
 import { getMessages } from "@/lib/i18n/messages";
 import { getOwnedEquipment } from "@/lib/queries/equipment";
-import { deleteTrackingEntry } from "./actions";
+import { clearTheftAction, deleteTrackingEntry } from "./actions";
 
 export default async function EquipmentPage({ params }: PageProps<"/[locale]/equipment">) {
   const { locale } = await params;
@@ -86,6 +87,21 @@ async function EquipmentContent({ locale }: { locale: Locale }) {
                 </li>
               ))}
             </ol>
+          )}
+
+          {item.status === "stolen" ? (
+            <form action={clearTheftAction} className="mt-4">
+              <input type="hidden" name="locale" value={locale} />
+              <input type="hidden" name="equipmentId" value={item.id} />
+              <button type="submit" className={buttonVariants({ variant: "outline", size: "sm" })}>{t.theftRecovered}</button>
+            </form>
+          ) : (
+            <details className="mt-4 rounded-2xl bg-tint-rose p-4">
+              <summary className="cursor-pointer font-bold">{t.theftReport}</summary>
+              <div className="mt-3">
+                <TheftForm locale={locale} equipmentId={item.id} labels={{ location: t.theftLocation, description: t.theftDescription, submit: t.theftSubmit, invalid: t.theftInvalid, warning: t.theftWarning }} />
+              </div>
+            </details>
           )}
 
           <details className="mt-4 rounded-2xl bg-paper/70 p-4">
