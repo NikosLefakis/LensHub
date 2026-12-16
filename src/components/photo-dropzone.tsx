@@ -1,6 +1,7 @@
 "use client";
 import { ImagePlus, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { shrinkImage } from "@/lib/shrink-image";
 import { cn } from "@/lib/utils";
 
 const MAX_PHOTOS = 5;
@@ -23,9 +24,10 @@ export function PhotoDropzone({ labels }: { labels: Labels }) {
     setFiles(limited);
   }
 
-  const add = (incoming: FileList | null) => {
+  const add = async (incoming: FileList | null) => {
     if (!incoming) return;
-    commit([...files, ...Array.from(incoming).filter((f) => f.type.startsWith("image/"))]);
+    const images = Array.from(incoming).filter((f) => f.type.startsWith("image/"));
+    commit([...files, ...(await Promise.all(images.map(shrinkImage)))]);
   };
 
   return (

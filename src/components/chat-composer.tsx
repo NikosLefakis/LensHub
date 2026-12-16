@@ -2,6 +2,7 @@
 import { FileText, Paperclip, SendHorizontal, X } from "lucide-react";
 import { useActionState, useEffect, useRef, useState } from "react";
 import type { MessageState } from "@/app/[locale]/messages/actions";
+import { shrinkImage } from "@/lib/shrink-image";
 import { DOCUMENT_EXTENSIONS, formatBytes, MAX_ATTACHMENTS } from "@/lib/attachments";
 
 type Props = {
@@ -76,7 +77,10 @@ export function ChatComposer({ action, locale, conversationId, maxLength, labels
           multiple
           hidden
           accept={`image/jpeg,image/png,image/webp,${DOCUMENT_EXTENSIONS.map((e) => `.${e}`).join(",")}`}
-          onChange={(e) => syncFiles([...files, ...Array.from(e.target.files ?? [])].slice(0, MAX_ATTACHMENTS))}
+          onChange={async (e) => {
+            const picked = await Promise.all(Array.from(e.target.files ?? []).map(shrinkImage));
+            syncFiles([...files, ...picked].slice(0, MAX_ATTACHMENTS));
+          }}
         />
         <button
           type="button"

@@ -31,7 +31,7 @@ async function Conversations({ locale }: { locale: Locale }) {
   if (!session) {
     return (
       <aside className="p-6">
-        <p className="text-lg font-bold">{t.inboxLogin}</p>
+        <h1 className="text-lg font-bold">{t.inboxLogin}</h1>
         <Link href={`/${locale}/login`} className={`${buttonVariants()} mt-4`}>{t.login}</Link>
       </aside>
     );
