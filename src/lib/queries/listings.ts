@@ -67,6 +67,16 @@ export const countAllListings = async () => {
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+// For the sitemap: every active listing, newest first (capped to the protocol's 50,000-URL file limit).
+export async function getSitemapListings() {
+  return db
+    .select({ id: schema.listing.id, createdAt: schema.listing.createdAt })
+    .from(schema.listing)
+    .where(eq(schema.listing.status, "active"))
+    .orderBy(desc(schema.listing.createdAt))
+    .limit(50_000);
+}
+
 export async function getListing(id: string) {
   if (!uuidPattern.test(id)) return null;
   const { listing, equipment, category: cat, user, trackingEntry } = schema;

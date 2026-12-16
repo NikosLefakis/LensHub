@@ -146,3 +146,15 @@ test("large phone photos are shrunk in the browser so the upload stays under Ver
   await expect(seller.page.locator('img[src^="/api/images/"]').first()).toBeVisible();
   await seller.context.close();
 });
+
+test("robots.txt hides private areas and the sitemap lists listings in both languages", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /api/");
+  expect(robots).toContain("Sitemap:");
+  const res = await request.get("/sitemap.xml");
+  expect(res.status()).toBe(200);
+  const xml = await res.text();
+  expect(xml).toMatch(/<loc>[^<]*\/el<\/loc>/);
+  expect(xml).toMatch(/<loc>[^<]*\/en\/listing\/[0-9a-f-]{36}<\/loc>/);
+  expect(xml).not.toContain("/messages");
+});
